@@ -16,7 +16,8 @@ negative results) is in [`docs/rootfs-analysis.md`](../docs/rootfs-analysis.md).
 | 6 | **Unauthenticated DIAL app launch** — the origin check applies only when the `Origin` header is present — [GHSA-5q5v-4cvg-6xch](https://github.com/nnxdot/not-just-a-lightbulb/security/advisories/GHSA-5q5v-4cvg-6xch) | TCP 8009/60000, live-verified | Content disruption from any LAN peer |
 | 7 | **AVRCP uninitialized-heap disclosure** — the vendored Fluoride carries the pre-fix `osi_malloc` (CVE-2021-0431 class) | Bluetooth, paired peers only | Heap/ASLR disclosure; no write primitive found on this build (documented negative) |
 | 8 | **ZBOSS Green Power MIC under-read** — pre-auth 4-byte under-read in `zb_dgp_data_ind` — [GHSA-7xhc-4vgj-f2cr](https://github.com/nnxdot/not-just-a-lightbulb/security/advisories/GHSA-7xhc-4vgj-f2cr) | 802.15.4 radio range, commissioning windows | Remote Zigbee-stack DoS + 4-byte metadata leak ([advisory](zgp-underread.md)) |
-| 9 | **Architecture observations** — dual boot chains in production OTAs, the development Smack-isolation script, the privileged update daemon, the absent Developer Options | Platform | Design-level questions with evidence |
+| 9 | **Blind SSRF via SSDP `LOCATION` (CWE-918)** — during any discovery scan the device fetches an attacker-chosen `host:port` (live-verified, the `:9999` port control demonstrated); no same-origin validation, no scheme restriction; the identify step dials the attacker's `:443` hardcoded, ignoring `URLBase`. Advisory in preparation | Local discovery (libSmartHomeDiscoveryProtocols), scan-gated, unauthenticated | Low–Medium (LAN pivot potential) |
+| 10 | **Architecture observations** — dual boot chains in production OTAs, the development Smack-isolation script, the privileged update daemon, the absent Developer Options | Platform | Design-level questions with evidence |
 
 ## CVE status
 

@@ -40,6 +40,7 @@ Amazon or DSR Corporation and wish to discuss any item, open an issue on this re
 | 3 | **Uninitialized heap disclosure in AVRCP responses** — the vendor build carries the pre-2021-fix `malloc` (CVE-2021-0431 class); a paired peer receives uninitialized heap bytes incl. ASLR material | Bluetooth Fluoride stack, paired | Medium |
 | 4–7 | **Four kernel CVEs** — GhostLock (unprivileged privesc), conntrack reassembly (remote), L2CAP weak-key, HCI overflow — source-verified in Amazon's GPL tree | Kernel | High–Critical |
 | 8 | **ZBOSS Green Power MIC under-read** — a pre-auth 4-byte under-read in `zb_dgp_data_ind`; remote Zigbee-stack DoS from radio range during commissioning windows | Zigbee radio | Medium |
+| 9 | **Blind SSRF via SSDP `LOCATION` (CWE-918)** — during any discovery scan the device fetches an attacker-chosen `host:port` (live-verified), with no same-origin validation of the responder and no scheme restriction; the TLS identify step dials the attacker's `:443` hardcoded, ignoring `URLBase` | Local discovery, scan-gated, unauthenticated | Low–Medium (LAN pivot potential) |
 
 ## The local-discovery attack surface (new in this update)
 
