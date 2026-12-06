@@ -1,5 +1,7 @@
 # Advisory: ZBOSS Green Power secured-GPDF MIC under-read in the Echo Show 11
 
+**Discovered by Mei S.** — filed as [GHSA-7xhc-4vgj-f2cr](https://github.com/nnxdot/not-just-a-lightbulb/security/advisories/GHSA-7xhc-4vgj-f2cr) (CVE pending).
+
 **Severity:** Medium. A pre-authenticated 4-byte buffer under-read in the ZBOSS Green
 Power commissioning path (`zb_dgp_data_ind`, ELF 0xafb4c in `libacehal_zigbee.so`),
 reachable from radio range during commissioning windows. Enables a repeatable remote
@@ -53,10 +55,10 @@ The ZBOSS stack is DSR Corporation's product; Amazon ships the vendored build in
 Echo Show 11 (Vega OS). The fix belongs upstream in ZBOSS, with Amazon carrying it into
 the Echo's `libacehal_zigbee.so`.
 
-## CVE
+## Filing
 
-Requested via GitHub: **[GHSA-7xhc-4vgj-f2cr](https://github.com/nnxdot/not-just-a-lightbulb/security/advisories/GHSA-7xhc-4vgj-f2cr)**
-(published 2026-12-06). The CVE ID assignment is pending with GitHub's advisory process.
+Filed as [GHSA-7xhc-4vgj-f2cr](https://github.com/nnxdot/not-just-a-lightbulb/security/advisories/GHSA-7xhc-4vgj-f2cr)
+(published 2026-12-06), CVE requested via GitHub's advisory process.
 
 - CVSS 3.1: 6.5 (Moderate) — `AV:A/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H`
 - CWE: CWE-125 (out-of-bounds read), CWE-754 (improper check for unusual conditions)

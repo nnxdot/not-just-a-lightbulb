@@ -1,5 +1,7 @@
 # Findings index
 
+**Discovered by Mei S.** — all findings below.
+
 The complete findings set from the audit, in descending order of practical impact.
 Every item includes evidence and remediation; the full campaign ledger (including all
 negative results) is in [`docs/rootfs-analysis.md`](../docs/rootfs-analysis.md).

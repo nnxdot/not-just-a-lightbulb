@@ -1,5 +1,7 @@
 # Findings report — architecture & vulnerabilities of the Echo Show 11 (Vega OS)
 
+**Discovered by Mei S.**
+
 This is the consolidated findings document: the architecture observations, the four
 source-verified kernel CVEs, and the service-level findings. Full disclosure — everything
 here is published as found, with remediation notes for each item.
