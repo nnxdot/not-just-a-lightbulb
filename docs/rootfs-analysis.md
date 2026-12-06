@@ -1415,3 +1415,29 @@ The fix: the len>=4 gate before the MIC load (the upstream ZBOSS).
 
 Reachability constraint: the live PoC needs an 802.15.4 transmitter (the nRF52840) and
 an active/inducible commissioning window. The static evidence = complete.
+
+## Avahi live-repro attempt (2026-12-07, am): no crash observed
+
+The exact GHSA-h4vp-5m8j-f6w3 PoC (CVE-2026-24401: the self-referential CNAME
+announcement h.local -> h.local, 8 + 8 + 20 injections via the scapy multicast on
+en0, root) — the Echo's Avahi 0.8 (unpatched, pre-0.9-rc3) did NOT crash: the
+SpotifyConnect mDNS services stayed continuously present (the watch during the
+injections), the 4070 zeroconf responded after, the .local resolution state normal.
+
+Why the PoC may not transfer: (1) the crash needs a RECORD BROWSER with
+AVAHI_LOOKUP_USE_MULTICAST live during the cache scan (the nss-mdns lookups create
+them — the Echo's local resolver usage is unknown/possibly absent); (2) the
+SpotifyConnect service browsing = the SERVICE browser, not the record browser — the
+vulnerable path = the record-browser cache scan; (3) the Echo's avahi-daemon config
+may restrict the interfaces/queries. The vectors' reachability = conditional on the
+Echo's internal lookup activity — the code-level vulnerability remains (the source-
+confirmed 0.8 with the vulnerable lookup_handle_cname), the live trigger = the
+environment-dependent (a lookup must be in flight; the PoC's timing = the guesswork).
+
+The disposition: the finding = the vulnerable-version confirmation (the source+binary
+patterns) + the negative live-repro attempt (the PoC didn't crash it in our test
+windows). The report route = the Avahi upstream/DSR... no — the Avahi = the upstream
+open-source project (the GHSA exists) — the Echo = the affected distribution. The
+disclosure value = the affected-device confirmation for the existing CVE, not a new
+bug. Fold into the package as the "the affected-build confirmation" note under the
+Avahi finding, with the honest live-repro negative.
