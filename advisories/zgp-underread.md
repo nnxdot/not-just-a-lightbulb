@@ -53,7 +53,10 @@ The ZBOSS stack is DSR Corporation's product; Amazon ships the vendored build in
 Echo Show 11 (Vega OS). The fix belongs upstream in ZBOSS, with Amazon carrying it into
 the Echo's `libacehal_zigbee.so`.
 
-## CVE request
+## CVE
 
-Reserved via GHSA on this repository (both vendors are named above; either may request
-the ID transfer per their own processes).
+Requested via GitHub: **[GHSA-7xhc-4vgj-f2cr](https://github.com/nnxdot/not-just-a-lightbulb/security/advisories/GHSA-7xhc-4vgj-f2cr)**
+(published 2026-12-06). The CVE ID assignment is pending with GitHub's advisory process.
+
+- CVSS 3.1: 6.5 (Moderate) — `AV:A/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H`
+- CWE: CWE-125 (out-of-bounds read), CWE-754 (improper check for unusual conditions)
