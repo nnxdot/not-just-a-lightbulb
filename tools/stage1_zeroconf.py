@@ -1,4 +1,3 @@
-import os
 #!/usr/bin/env python3
 """Electra stage-1: craft well-formed Spotify Zeroconf addUser blobs (GhostLock chain prep).
 

@@ -1,4 +1,3 @@
-import os
 #!/usr/bin/env python3
 """Stage-1 fuzz v2: full param set (incl. length params), overread probes, liveness checks."""
 import base64, hashlib, hmac, json, os, socket, sys, time, urllib.parse, urllib.request
