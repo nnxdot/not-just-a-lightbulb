@@ -1,7 +1,7 @@
-# Electra roadmap v2 — atlas-first plan (adopted from daybreak advisory, 2026-12 (early Dec))
+# Electra roadmap v2 — atlas-first plan (adopted from advisory, 2026-12 (early Dec))
 
 Center of gravity: **the trust-boundary atlas** — a machine-readable evidence dataset with
-generated views, not a flat CVE list. Bottom line from daybreak: three facts now govern the
+generated views, not a flat CVE list. Bottom line from : three facts now govern the
 project — (1) all macOS-extraction security conclusions are provisional until `security.*`
 xattrs are recovered; (2) `os-release` may sit in the rollback-control plane (a writable
 reference is exploitable only absent independent monotonic rollback authority); (3) armhf
@@ -86,7 +86,7 @@ kernel — **the compat syscall layer is an explicit trust boundary**.
 - Early TA binary analysis (single `a6f722d3-...stripped.elf`).
 - Goldfinch/FIP audit (roadmap #5): secboot_enabled provenance, prod/dev root acceptance.
 - OTA state machine completion: boot-success marking, retry/fallback, interrupted-write
-  behavior, boot-control metadata authentication (daybreak: A/B metadata "often more
+  behavior, boot-control metadata authentication (: A/B metadata "often more
   fruitful than the signed image parser").
 - Vendor WiFi module provenance (wlan_mt7902_sdio.ko): version, ioctls, netlink families.
 - FIT configuration-selection authentication review (signed images paired with

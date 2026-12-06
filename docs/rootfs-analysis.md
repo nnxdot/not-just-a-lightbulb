@@ -4,7 +4,7 @@ Source: rootfs partition image (squashfs 4.0, LZ4, 128 KB blocks, 1,617,057,355 
 mkfs 2026-11-27). Unpacked with squashfs 4.7.5 (macOS). 15,389 inodes.
 **Limitation: extracted on macOS — Linux xattrs (Smack labels, file capabilities) may not
 be preserved. The capability/Smack inventory must be re-run on a Linux host (sqfs2tar or
-unsquashfs -xattrs). This is a pending item daybreak flagged as high-priority evidence.**
+unsquashfs -xattrs). This is a pending item flagged as high-priority evidence.**
 
 ## Headline findings
 
@@ -50,7 +50,7 @@ unsquashfs -xattrs). This is a pending item daybreak flagged as high-priority ev
 ## Pending / follow-ups (folded into roadmap)
 
 - **xattr re-extraction on Linux** — Smack labels + file capabilities = the privilege map
-  daybreak ranked first; do not trust the macOS pass for these.
+  ranked first; do not trust the macOS pass for these.
 - Chromium/WebView exact version + UA strings (strings hunt continued; also check
   `pkg/`-installed Vega apps at runtime, since pkg/ is empty in the RO image).
 - `lib/systemd/system` full read: 359 units = the service/IPC map's skeleton.
@@ -80,12 +80,11 @@ unsquashfs -xattrs). This is a pending item daybreak flagged as high-priority ev
   logic. `timestamp.service` and `boot-counter.service` are hardened DynamicUser units
   (seccomp-filtered, NoNewPrivileges) — good examples of the Vega confinement style.
 - MediaTek vendor module audit: `wlan_mt7902_sdio.ko` version/strings/private ioctls
-  (daybreak #6 wildcard).
+  (#6 wildcard).
 
 ## Privilege map v1 (from 230 systemd units, 2026-12 (early Dec))
 
-- `onlycap-post.service` + `smack-rule-loader.service` confirmed present (daybreak's
-  prediction) — the onlycap bootstrap and rule loading are live mechanisms.
+- `onlycap-post.service` + `smack-rule-loader.service` confirmed present (prediction) — the onlycap bootstrap and rule loading are live mechanisms.
 - **Network daemons with CAP_MAC_OVERRIDE**: dhcpcd@, netsvc, wpa_supplicant@ — the
   network↔Smack boundary depends on the onlycap value; atlas edge.
 - `security-manager.service`: dedicated User=securitymgr, no ambient caps (good).
@@ -135,9 +134,8 @@ inventory, statically readable — the atlas's network layer comes directly from
 
 The LIVE attack surface of the Show 11 = five TCP services + mDNS + Thread, all enumerated.
 The heavyweight surfaces for the atlas:
-1. **Matter 5541 (CASE)** — the certificate-authenticated Matter session layer (daybreak
-   foothold candidate #4: commissioning parsers, cross-fabric authorization)
-2. **DIAL 8009/60000** — cast/launch protocol parsers (daybreak #4/#5: media parsers)
+1. **Matter 5541 (CASE)** — the certificate-authenticated Matter session layer (foothold candidate #4: commissioning parsers, cross-fabric authorization)
+2. **DIAL 8009/60000** — cast/launch protocol parsers (#4/#5: media parsers)
 3. **WHA 55442** — multi-room audio distribution plane (audio parsers + WHASP)
 4. **Spotify 4070** — login/auth service
 5. mDNS/Thread — commissioning surfaces
@@ -275,7 +273,7 @@ Breakthroughs + characterization (scripts/stage1_zeroconf.py, stage1_fuzz2.py):
 
 1. **Validation gate PASSED**: adding `loginId` + `tokenType=accesstoken` (the two missing
    params — Amazon's addUser takes 5 strings: username, blob, clientKey, loginId,
-   tokenType, per the eSDK signature daybreak identified) moved us from ERROR-BAD-REQUEST
+   tokenType, per the eSDK signature identified) moved us from ERROR-BAD-REQUEST
    to HTTP 500 (deep processing). `tokenType=default` rejected with spotifyError 8.
 2. **Decrypt-and-parse control PROVEN server-side**: an inner blob with version byte 0xFF
    (inside the AES-CTR-encrypted layer) produced a DIFFERENT error (400, spotifyError 15)
@@ -357,11 +355,11 @@ handling, is indistinguishable black-box. The decisive unknown: **does Amazon's 
 expect the librespot inner-blob format at all?** If the format mismatches, every probe
 bails at the same early point (500) and the deeper code is never reached.
 
-Next: daybreak researching the blob inner format + known Spotify SDK/DIAL/WHA vulns;
+Next: researching the blob inner format + known Spotify SDK/DIAL/WHA vulns;
 local RE of the vendor parser (libSpotifyAdapterInternal SpotifyConnectHandler →
 SpotifyConnectManager::addUser five-arg → the SDK parse) to learn the expected format.
 
-## Daybreak research track results (2026-12 (early Dec)) — stage-1 vectors ranked
+## research track results (2026-12 (early Dec)) — stage-1 vectors ranked
 
 1. **Zeroconf blob format CONFIRMED = our crafting is correct**: the decrypted payload is
    the ad-hoc framing we implemented ([librespot parser reference](https://github.com/librespot-org/librespot/blob/dev/core/src/authentication.rs));
@@ -387,7 +385,7 @@ SpotifyConnectManager::addUser five-arg → the SDK parse) to learn the expected
 6. ACE/Kepler: daemon-inventory public material only; the WebView renderer service =
    audit target.
 
-## Ranked stage-1 vectors (daybreak)
+## Ranked stage-1 vectors ()
 1. Spotify malformed minimal blob (live, unauthenticated, OOB primitive candidate — needs
    the C parser RE or the real-flow capture to pass the bounds checks)
 2. WHA regression/new parser bugs (historically proven native RCE surface; mTLS gates control)
@@ -430,7 +428,7 @@ The 8009/60000 services = **libkepler_slatium.so — the Kepler cast/display sta
 on Chromium content** (content::WebContentsDelegate, media::KeplerPassthroughAudioDecoder,
 PowerVR GL extensions). No Mongoose/civetweb markers → **CVE-2019-10028 N/A**.
 The DIAL attack surface = the Chromium cast handlers (launch-payload-to-WebView sinks
-remain daybreak's noted audit direction).
+remain noted audit direction).
 
 ## Live observation: Zeroconf identity rotation + the FIRS architecture (2026-12 (early Dec))
 
@@ -612,7 +610,7 @@ FUN_00022198() FAILING — which happens BEFORE the decrypt in FUN_000289dc. spo
 - LAST UNREAD LINK: the module-side credential copy (korn event -> module struct). If the
   module's data field is smaller than 0x400, a ~970-byte token SMASHES it. That copy is the
   single highest-value static read remaining.
-- Protobuf wire markers (daybreak): username field 10 = 0x52, type field 20 = 0xA0 0x01,
+- Protobuf wire markers (): username field 10 = 0x52, type field 20 = 0xA0 0x01,
   auth_data field 30 = 0xF2 0x01; type 3 = AUTHENTICATION_SPOTIFY_TOKEN.
 
 ## Final AP-layer battery + verdict (2026-12 (early Dec), night 3)
@@ -669,7 +667,7 @@ uninitialized as the crypto gate) + the full architecture analysis (Reports 1-6)
   PROPFIND, MKCOL / DAV: 1" — UNCONDITIONAL civetweb OPTIONS output, NOT a live DAV handler
   (PROPFIND falls through to the framework 404). No DAV finding.
 - In progress: targeted Ghidra decompile of the WHA HTTP handlers (dump_selected on libamazonwha.so);
-  daybreak advisory on the ranked hunt plan running.
+  advisory on the ranked hunt plan running.
 
 ## DIAL server identity CORRECTED (2026-12 (Dec), early am)
 
@@ -737,7 +735,7 @@ Read so far — ALL DEFENSIVE:
    exists — one "url" string found, unconfirmed).
 
 DIAL remaining threads: the APMF/kepler package-launch virtual-call target (the component
-resolution + IPC authorization = daybreak's items 4-5); the Origin allowlisting logic;
+resolution + IPC authorization = items 4-5); the Origin allowlisting logic;
 the /dial_data GET path (the additional-data server side).
 
 ## DIAL launch authorization: LIVE finding (2026-12 (Dec))
@@ -786,7 +784,7 @@ the /dial_data GET path (the additional-data server side).
   implementations live in services (PuffinApp hosts launched components).
 - PuffinApp's pkg:// uses: com.amazon.gadgetsd, com.amazon.arol.nps — SYSTEM components,
   NO query strings. The internal launch scheme = structured IPC, not URI concatenation.
-- CONSEQUENCE: the daybreak-quoted launch format (pkg://<component>?<POST body>&DIAL_ADDITIONAL_
+- CONSEQUENCE: the -quoted launch format (pkg://<component>?<POST body>&DIAL_ADDITIONAL_
   DATA_URL=...) is the DOCUMENTED third-party integration format, not the internal path.
   The POST body likely does NOT get concatenated into a launch URI internally ->
   the parameter-injection play (body '&' / DIAL_ADDITIONAL_DATA_URL override) is

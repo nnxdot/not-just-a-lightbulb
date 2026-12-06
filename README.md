@@ -25,7 +25,7 @@ remediation recommendations (`advisories/`).
 | [`docs/smack-policy-analysis.md`](docs/smack-policy-analysis.md) | The Smack LSM rule-format decode and the privilege atlas |
 | [`docs/matrix.md`](docs/matrix.md) | The exposure matrix v4.1 — kernel CVE dispositions with config evidence |
 | [`docs/wha-binary-analysis.md`](docs/wha-binary-analysis.md) | The WHA multi-room audio stack analysis |
-| [`docs/daybreak-*.md`](docs/) | The research-tracking advisories (the hunt plans, the CVE diffs) |
+| [`docs/-*.md`](docs/) | The research-tracking advisories (the hunt plans, the CVE diffs) |
 | [`tools/stage1_zeroconf.py`](tools/stage1_zeroconf.py) | The Spotify Zeroconf DH/HMAC/AES crafting primitive (the working crypto layer) |
 | [`tools/stage1_fuzz2.py`](tools/stage1_fuzz2.py) | The fuzzing harness with the liveness oracle |
 | [`advisories/evidence-manifest.sha256`](advisories/evidence-manifest.sha256) | The sha256 of every analyzed artifact |

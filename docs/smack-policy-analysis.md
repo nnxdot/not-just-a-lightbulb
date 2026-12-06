@@ -43,7 +43,7 @@ never exercised in the samples; interpretation unaffected.
 Combined with the standing `System::Privileged ~PROCESS~ rwxat--` rule, the rewrite
 creates a **bidirectional collapse**: any app → privileged domain → every app.
 Cross-app isolation collapses transitively even without a full compromise.
-Daybreak's assessment stands: TCB-boundary removal, disclosure-relevant as a design
+assessment stands: TCB-boundary removal, disclosure-relevant as a design
 observation; exploitability on retail requires executing the script (root) or an
 equivalent path.
 

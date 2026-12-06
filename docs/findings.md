@@ -51,7 +51,7 @@ No device was opened; everything below is from the downloadable package.
 ## Open questions / next steps
 
 1. Get Amazon's published Electra kernel source (GPL) → confirm the 6.1.70 baseline and diff
-   against 6.1.y for missing backports (daybreak's inventory is the input list)
+   against 6.1.y for missing backports (inventory is the input list)
 2. Full sw-description policy audit (verify.sh block-offset verification, A/B policy)
 3. FIP entry identification: map the four high-entropy blobs (BL2/sentinel_fw etc.) to stages;
    the "sentinel" firmware deserves its own analysis

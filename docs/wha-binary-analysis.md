@@ -43,7 +43,7 @@ behavior/strings, not a literal. The GPL drop does NOT include the WHA package
 3. Arcus remote-config fetch = config-injection surface if fetch origins are
    spoofable or parsers weak.
 4. TLS server + client methods in civetweb-wha: the mTLS behavior observed on 55443
-   is implemented here; the 55445 non-mTLS path (daybreak's observation) likely maps
+   is implemented here; the 55445 non-mTLS path (observation) likely maps
    to the WHASP streaming plane (binary protocol, no TLS wrapper).
 5. Zero file capabilities + SMACK labels via rules — the WHA daemon's own Smack label
    is not yet confirmed (xattr pass showed nothing on these binaries → rules-based).

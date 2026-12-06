@@ -81,7 +81,7 @@
         "out-of-tree vendor module = outside upstream CVE signal",
         "SDIO attached; paired btmtk_sdio_79x2.ko (BT) and mtk_802154_spi.ko (802.15.4/Thread)"
       ],
-      "notes": "module-version audit pending; daybreak flagged copied-mt76-code similarity check"
+      "notes": "module-version audit pending; a similarity check against the upstream mt76 code was flagged"
     }
   ],
   "kernel": {
@@ -112,7 +112,7 @@
       "boot0": "prod_fip_bl2_sentinel_fw.bin (production chain)",
       "boot1": "dev_fip_bl2_sentinel_fw.bin (development/unsigned-boot chain, separate key hierarchy)",
       "gate": "SWUpdate Lua hooks on /chosen/secboot_enabled + hardware EXT_CSD boot-partition select",
-      "open_question": "EXT_CSD PARTITION_CONFIG provenance + retail acceptance of dev chain (daybreak: one step short of proven)"
+      "open_question": "EXT_CSD PARTITION_CONFIG provenance + retail acceptance of dev chain (one step short of proven at audit time)"
     }
   },
   "open_questions": [

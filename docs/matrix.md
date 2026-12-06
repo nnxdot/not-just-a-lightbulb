@@ -1,7 +1,7 @@
 # Electra kernel exposure matrix — v3 (2026-12 (early Dec), SOURCE-VERIFIED)
 
 Baseline: Linux **6.1.70-yocto-standard** (OTA shipped 2026-11-27; stable head 6.1.193).
-v2 incorporates daybreak's confirmation pass + decisive config greps. v1's headline claims
+v2 incorporates confirmation pass + decisive config greps. v1's headline claims
 (Copy Fail, skb-net-core remote) were **retracted on config evidence** — this is the
 corrected matrix. Every PRESUMED still awaits the vendor-source patch-ID diff (v3).
 
@@ -35,10 +35,10 @@ corrected matrix. Every PRESUMED still awaits the vendor-source patch-ID diff (v
 4. **Vendor WiFi module audit** — out-of-tree MediaTek driver; separate attack surface the
    in-kernel CVE list doesn't cover.
 5. **OTA trust/state machine + Goldfinch/FIP selection** — structural targets above the kernel
-   (daybreak's #1 and #5): prod+dev FIPs in one OTA, secboot state in /chosen, verify.sh block
+   (#1 and #5): prod+dev FIPs in one OTA, secboot state in /chosen, verify.sh block
    offsets, version gating vs /etc/os-release.
 
-## Adopted roadmap (daybreak's C.1–C.5)
+## Adopted roadmap (C.1–C.5)
 
 1. **OTA trust/state machine reconstruction** — decompile every Lua hook/verify.sh; build the
    slot/state table; fuzz parser edge cases (version comparison, malformed /etc/os-release,

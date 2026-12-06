@@ -1,7 +1,7 @@
 # Electra OTA trust/state machine — reconstruction (roadmap #1, 2026-12 (early Dec))
 
 Source: `amzn-image-swupdate-electra.swu` (HF-236, 7202000023620, 2026-11-27) + HF-254
-cross-build comparison + daybreak/deepseek recon. SWUpdate 2022.12 (from Vega GPL tarball).
+cross-build comparison + /deepseek recon. SWUpdate 2022.12 (from Vega GPL tarball).
 
 ## 1. Container
 
