@@ -61,3 +61,13 @@ network-level access. Nothing here constitutes guidance for attacking devices ow
 others; the findings are published so that Amazon and the community can verify and
 remediate. If you represent Amazon and wish to discuss any item, open an issue on this
 repository.
+
+## Update: the Green Power finding
+
+A fourth device vulnerability was identified post-publication: a pre-authenticated
+4-byte buffer under-read in the ZBOSS Green Power commissioning path
+(`zb_dgp_data_ind`, reachable from radio range during commissioning windows) enabling
+a repeatable remote DoS of the Zigbee stack. Full advisory:
+[`advisories/zgp-underread.md`](advisories/zgp-underread.md). Coordinated disclosure
+to DSR Corporation (the ZBOSS vendor) and Amazon is in progress; the publication of
+the technical details will follow their response window.

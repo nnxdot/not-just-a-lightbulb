@@ -1,10 +1,10 @@
-# Electra rootfs analysis (Phase 0.5, 2026-12 (early Dec))
+# Electra rootfs analysis (Phase 0.5, 2026-12-05)
 
 Source: rootfs partition image (squashfs 4.0, LZ4, 128 KB blocks, 1,617,057,355 B used,
 mkfs 2026-11-27). Unpacked with squashfs 4.7.5 (macOS). 15,389 inodes.
 **Limitation: extracted on macOS — Linux xattrs (Smack labels, file capabilities) may not
 be preserved. The capability/Smack inventory must be re-run on a Linux host (sqfs2tar or
-unsquashfs -xattrs). This is a pending item flagged as high-priority evidence.**
+unsquashfs -xattrs). This is a pending item daybreak flagged as high-priority evidence.**
 
 ## Headline findings
 
@@ -50,7 +50,7 @@ unsquashfs -xattrs). This is a pending item flagged as high-priority evidence.**
 ## Pending / follow-ups (folded into roadmap)
 
 - **xattr re-extraction on Linux** — Smack labels + file capabilities = the privilege map
-  ranked first; do not trust the macOS pass for these.
+  daybreak ranked first; do not trust the macOS pass for these.
 - Chromium/WebView exact version + UA strings (strings hunt continued; also check
   `pkg/`-installed Vega apps at runtime, since pkg/ is empty in the RO image).
 - `lib/systemd/system` full read: 359 units = the service/IPC map's skeleton.
@@ -58,7 +58,7 @@ unsquashfs -xattrs). This is a pending item flagged as high-priority evidence.**
   non-root services.
 - GhostLock seccomp-feasibility: extract the seccomp filters for candidate services and
   confirm futex-PI syscall availability (FUTEX_LOCK_PI2 etc.).
-- `add_smack_exception_for_development.sh` contents (read 2026-12 (early Dec)): it sed-edits
+- `add_smack_exception_for_development.sh` contents (read 2026-12-05): it sed-edits
   `/etc/securitymgrd/platform-config.conf`, replacing `~PROCESS~ System -w-----` →
   `~PROCESS~ System rwx----` and the same for `System::Privileged`, then **restarts
   security-manager**. Comment says the rules are "removed in multimodal images" and the
@@ -80,11 +80,12 @@ unsquashfs -xattrs). This is a pending item flagged as high-priority evidence.**
   logic. `timestamp.service` and `boot-counter.service` are hardened DynamicUser units
   (seccomp-filtered, NoNewPrivileges) — good examples of the Vega confinement style.
 - MediaTek vendor module audit: `wlan_mt7902_sdio.ko` version/strings/private ioctls
-  (#6 wildcard).
+  (daybreak #6 wildcard).
 
-## Privilege map v1 (from 230 systemd units, 2026-12 (early Dec))
+## Privilege map v1 (from 230 systemd units, 2026-12-05)
 
-- `onlycap-post.service` + `smack-rule-loader.service` confirmed present (prediction) — the onlycap bootstrap and rule loading are live mechanisms.
+- `onlycap-post.service` + `smack-rule-loader.service` confirmed present (daybreak's
+  prediction) — the onlycap bootstrap and rule loading are live mechanisms.
 - **Network daemons with CAP_MAC_OVERRIDE**: dhcpcd@, netsvc, wpa_supplicant@ — the
   network↔Smack boundary depends on the onlycap value; atlas edge.
 - `security-manager.service`: dedicated User=securitymgr, no ambient caps (good).
@@ -93,7 +94,7 @@ unsquashfs -xattrs). This is a pending item flagged as high-priority evidence.**
   set-transient-hostname (+ standard systemd set).
 - Full data: matrix/unit-privilege-map.json (230 units, level/smack/seccomp/user).
 
-## On-device verification (2026-12 (early Dec), user's own Show 11)
+## On-device verification (2026-12-05, user's own Show 11)
 
 - **Serial Number row: 7+ taps → no reaction whatsoever** (no highlight, no countdown
   toast) — the Fire-OS-era Echo Show developer Easter egg is removed in the Vega build.
@@ -108,7 +109,7 @@ unsquashfs -xattrs). This is a pending item flagged as high-priority evidence.**
 - Open question for Amazon VRP (architecture report): why does the Echo variant lack the
   developer flow, and what is the sanctioned development path for Echo Vega devices?
 
-## LIVE network surface (2026-12 (early Dec), device at a LAN IP; the MAC/hostname redacted)
+## LIVE network surface (2026-12-05, device 192.168.8.109 = amazon.local, MAC FC:0F:76:2C:8D:71)
 
 Discovered via mDNS + router DHCP + TCP sweep from the user's Mac (no opening, own device):
 
@@ -134,8 +135,9 @@ inventory, statically readable — the atlas's network layer comes directly from
 
 The LIVE attack surface of the Show 11 = five TCP services + mDNS + Thread, all enumerated.
 The heavyweight surfaces for the atlas:
-1. **Matter 5541 (CASE)** — the certificate-authenticated Matter session layer (foothold candidate #4: commissioning parsers, cross-fabric authorization)
-2. **DIAL 8009/60000** — cast/launch protocol parsers (#4/#5: media parsers)
+1. **Matter 5541 (CASE)** — the certificate-authenticated Matter session layer (daybreak
+   foothold candidate #4: commissioning parsers, cross-fabric authorization)
+2. **DIAL 8009/60000** — cast/launch protocol parsers (daybreak #4/#5: media parsers)
 3. **WHA 55442** — multi-room audio distribution plane (audio parsers + WHASP)
 4. **Spotify 4070** — login/auth service
 5. mDNS/Thread — commissioning surfaces
@@ -143,7 +145,7 @@ The heavyweight surfaces for the atlas:
 All statically mapped (firewall.sh + rootfs services) and live-verified. The "exposed
 parsers" shortlist for any future research = DIAL + Matter + WHA.
 
-## Stage-1 live-surface status (2026-12 (early Dec), probing phase concluded)
+## Stage-1 live-surface status (2026-12-05, probing phase concluded)
 
 Every live service is now protocol-characterized; all five require static RE of their
 rootfs binaries to reach actual parser analysis. Blind probing is over.
@@ -164,7 +166,7 @@ Cross-cutting facts:
 - adbd: not listening on 5555 or advertising (consistent with no dev mode).
 - The Z Fold 8 Ultra phone on the LAN advertises `_adb-tls-connect` :5555 (unrelated).
 
-## Package trust anchors + dev-CA finding (2026-12 (early Dec))
+## Package trust anchors + dev-CA finding (2026-12-05)
 
 `etc/pkgmgrd/certs/release/` — the .vpkg signature verification anchors (all ECDSA P-384,
 strong; no forgery path):
@@ -203,7 +205,7 @@ The full device↔cloud transport map was recovered (endpoints, auth headers, tr
   logic reversed (Spotify Zeroconf manager, DIAL, WHA protocols, AIPC). Weeks-scale,
   uncertain — the honest cost of this path.
 
-## Spotify Zeroconf API — the stage-1 parser target (2026-12 (early Dec))
+## Spotify Zeroconf API — the stage-1 parser target (2026-12-05)
 
 - Endpoint: `GET/POST /spotifyConnect` on port 4070 (mDNS TXT `CPath=/spotifyConnect`
   resolved from the `SpotifyConnect` instance -> `amazon.local.:4070`).
@@ -235,7 +237,7 @@ The full device↔cloud transport map was recovered (endpoints, auth headers, tr
 3. Fuzz the decrypted-plaintext parser with controlled inputs (own device).
 4. Matter/DIAL/WHA surfaces: same methodology queued behind this.
 
-## Stage-1 fuzz campaign results (2026-12 (early Dec), ~40 probes)
+## Stage-1 fuzz campaign results (2026-12-05, ~40 probes)
 
 Infrastructure achieved (scripts/stage1_zeroconf.py + stage1_fuzz.py):
 - Complete Spotify Zeroconf addUser crafting: DH keygen (768-bit prime, g=2, 95B LE
@@ -267,13 +269,13 @@ is static RE of the parser internals (Ghidra on libspotify_embedded_shared.so 3.
 black-box reach, plus the parallel surfaces (DIAL/WHA/Matter). The GhostLock stage-2
 is armed and waiting for any foothold.
 
-## Stage-1 fuzz v2 results (2026-12 (early Dec), full param set)
+## Stage-1 fuzz v2 results (2026-12-05, full param set)
 
 Breakthroughs + characterization (scripts/stage1_zeroconf.py, stage1_fuzz2.py):
 
 1. **Validation gate PASSED**: adding `loginId` + `tokenType=accesstoken` (the two missing
    params — Amazon's addUser takes 5 strings: username, blob, clientKey, loginId,
-   tokenType, per the eSDK signature identified) moved us from ERROR-BAD-REQUEST
+   tokenType, per the eSDK signature daybreak identified) moved us from ERROR-BAD-REQUEST
    to HTTP 500 (deep processing). `tokenType=default` rejected with spotifyError 8.
 2. **Decrypt-and-parse control PROVEN server-side**: an inner blob with version byte 0xFF
    (inside the AES-CTR-encrypted layer) produced a DIFFERENT error (400, spotifyError 15)
@@ -298,7 +300,7 @@ libSpotifyAdapterInternal.so SpotifyConnectHandler] → GhostLock → root.
 Next: Ghidra RE of the parser internals (the reachable-band sizes suggest a ~256-384B
 fixed buffer; find it in the binary and audit the copy/parse around it).
 
-## handlePost disassembly findings (2026-12 (early Dec), r2 + relocs.apply)
+## handlePost disassembly findings (2026-12-05, r2 + relocs.apply)
 
 SpotifyConnectHandler::handlePost(CivetServer, mg_connection*) — the POST param
 extraction uses `fcn.00013d1c` (param getter) with per-param STACK BUFFERS and sizes:
@@ -326,7 +328,7 @@ without the dev flow; the Spotify credential login may never have worked on it).
 3. The SpotifyConnectManager::addUser five-arg call site: what fills loginId?
 4. The "empty blob" flow: can blobLen=0 with an empty blob reach a different path?
 
-## The param getter decoded: __snprintf_chk (2026-12 (early Dec))
+## The param getter decoded: __snprintf_chk (2026-12-05)
 
 The "param getter" at 0x13d1c is a veneer to **`__snprintf_chk`** — the FORTIFY_SOURCE-
 hardened snprintf. handlePost copies each param value into its stack buffer via
@@ -342,7 +344,7 @@ snprintf_chk with the declared object size (0x40 blob, 0x1f tokenType, 0x800 use
   credentials blob (~256B RSA) cannot fit — supporting the hypothesis that the Echo
   Vega zeroconf login path is crippled/incomplete by design or oversight
 
-## Minimal-blob overread probes (2026-12 (early Dec))
+## Minimal-blob overread probes (2026-12-05)
 
 The 64-byte blob constraint SOLVED for crafting: a 6-byte inner blob (ver=1, empty
 credentials, ONE length field claiming 257 bytes with no data) fits — b64(blob) = 60
@@ -355,11 +357,11 @@ handling, is indistinguishable black-box. The decisive unknown: **does Amazon's 
 expect the librespot inner-blob format at all?** If the format mismatches, every probe
 bails at the same early point (500) and the deeper code is never reached.
 
-Next: researching the blob inner format + known Spotify SDK/DIAL/WHA vulns;
+Next: daybreak researching the blob inner format + known Spotify SDK/DIAL/WHA vulns;
 local RE of the vendor parser (libSpotifyAdapterInternal SpotifyConnectHandler →
 SpotifyConnectManager::addUser five-arg → the SDK parse) to learn the expected format.
 
-## research track results (2026-12 (early Dec)) — stage-1 vectors ranked
+## Daybreak research track results (2026-12-05) — stage-1 vectors ranked
 
 1. **Zeroconf blob format CONFIRMED = our crafting is correct**: the decrypted payload is
    the ad-hoc framing we implemented ([librespot parser reference](https://github.com/librespot-org/librespot/blob/dev/core/src/authentication.rs));
@@ -385,13 +387,13 @@ SpotifyConnectManager::addUser five-arg → the SDK parse) to learn the expected
 6. ACE/Kepler: daemon-inventory public material only; the WebView renderer service =
    audit target.
 
-## Ranked stage-1 vectors ()
+## Ranked stage-1 vectors (daybreak)
 1. Spotify malformed minimal blob (live, unauthenticated, OOB primitive candidate — needs
    the C parser RE or the real-flow capture to pass the bounds checks)
 2. WHA regression/new parser bugs (historically proven native RCE surface; mTLS gates control)
 3. DIAL/Vulcan fuzzing + launch-payload-to-WebView sinks (LAN unauthenticated)
 
-## civetweb-wha fingerprint + WHA API (2026-12 (early Dec))
+## civetweb-wha fingerprint + WHA API (2026-12-05)
 
 - The WHA server = package `civetweb-wha-1.0-r0` (Amazon's versioning; the upstream
   civetweb release version not in strings — CVE mapping needs behavioral fingerprinting
@@ -422,15 +424,15 @@ The remaining paths: (a) Ghidra RE of the ace DIAL server + the civetweb fork's
 read-loop (the two historical-bug-pattern checks), (b) the live Spotify-pairing capture
 (the real blob format/size vs the 64B buffer), (c) the libamazonwha /audio handler RE.
 
-## DIAL server identity (2026-12 (early Dec)): Chromium-based, CVE-2019-10028 N/A
+## DIAL server identity (2026-12-05): Chromium-based, CVE-2019-10028 N/A
 
 The 8009/60000 services = **libkepler_slatium.so — the Kepler cast/display stack built
 on Chromium content** (content::WebContentsDelegate, media::KeplerPassthroughAudioDecoder,
 PowerVR GL extensions). No Mongoose/civetweb markers → **CVE-2019-10028 N/A**.
 The DIAL attack surface = the Chromium cast handlers (launch-payload-to-WebView sinks
-remain noted audit direction).
+remain daybreak's noted audit direction).
 
-## Live observation: Zeroconf identity rotation + the FIRS architecture (2026-12 (early Dec))
+## Live observation: Zeroconf identity rotation + the FIRS architecture (2026-12-05)
 
 During the user's real Spotify playback to the Show 11:
 - **deviceID + publicKey ROTATED** (371bd58d.../FmGCX... -> e6ba5c25.../M8viMEJa...) —
@@ -454,7 +456,7 @@ Implications:
 - The FIRS-provisioned credential path = the REAL Spotify identity plane on the device
   (a separate, cloud-gated surface)
 
-## Crypto layer CONFIRMED + the deep path reached (2026-12 (early Dec))
+## Crypto layer CONFIRMED + the deep path reached (2026-12-05)
 
 The userName-length ladder (1/8/29/30/31 → 500 DEEP; 64 → 400 rejected) proves:
 - The DH shared secret (96B-padded BE serialization) MATCHES the device's derivation
@@ -472,7 +474,7 @@ primitive is fully operational and delivers arbitrary controlled plaintext.
 Note: ERROR-BAD-REQUEST is Amazon's GENERIC failure code (not librespot's per-stage
 errors) — the response does not distinguish param/MAC/decrypt failures.
 
-## libspotify_embedded 3.209.367 decompiled — full credential-chain RE (2026-12 (early Dec))
+## libspotify_embedded 3.209.367 decompiled — full credential-chain RE (2026-12-05)
 
 Recovered the REAL libspotify_embedded_shared.so (337,296 B; the earlier 0-byte file was
 an extraction artifact on the flaky external drive — the squashfs metadata always had it).
@@ -517,7 +519,7 @@ exactly 128 valid b64 chars + NUL there = attacker-known DH key. The one key we 
 complete DH for without the device private key: the device's own public key
 (devPub^devPriv = devPub — from getInfo).
 
-## Live exploitation session: groom chain results (2026-12 (early Dec), cont.)
+## Live exploitation session: groom chain results (2026-12-05, cont.)
 
 - CivetServer config decoded: listening_ports="4070", num_threads="1" (!), request_timeout_ms=10000,
   URI "/spotifyConnect", keep-alive NOT honored (server closes every connection).
@@ -548,7 +550,7 @@ a new RE campaign on the AP protocol layer behind the credential injection, with
 finding set (CWE-457 + grooming + gate bypass) is disclosure-ready and added to the VRP package as
 Report 6.
 
-## CORRECTION: error 15 = SDK 0xf (pre-decrypt state check), groom NOT demonstrated (2026-12 (early Dec), late)
+## CORRECTION: error 15 = SDK 0xf (pre-decrypt state check), groom NOT demonstrated (2026-12-05, late)
 
 Re-reading the SDK decompile: spotifyError 15 = SDK error 0xf = the connection-state check
 FUN_00022198() FAILING — which happens BEFORE the decrypt in FUN_000289dc. spotifyError 8 =
@@ -563,7 +565,7 @@ FUN_00022198() FAILING — which happens BEFORE the decrypt in FUN_000289dc. spo
   blob <=1024 chars -> session+0xa86, type=3, flag -> login initiated. Whether the login
   thread actually executes (0.02s suggests pre-network failure) is the open question.
 
-## AP layer located end-to-end (2026-12 (early Dec), night)
+## AP layer located end-to-end (2026-12-05, night)
 
 - handle_pending_login (FUN_00027c14): on the login flag fires korn events 0x56 (data=session+0xe8c,
   the canonical username) and 0x55 (data=session+0xa00, the injected auth type), then marks the
@@ -590,7 +592,7 @@ FUN_00022198() FAILING — which happens BEFORE the decrypt in FUN_000289dc. spo
 - Remaining bug surface: the credential copy (event -> module struct) and the encoder's length
   handling with our controlled username(<=64)/type(1B)/data(<=1024B, NO NUL at 1024).
 
-## AP-layer boundary battery + the decisive constraints (2026-12 (early Dec), night 2)
+## AP-layer boundary battery + the decisive constraints (2026-12-05, night 2)
 
 - Blob param boundary re-tested with controlled body sizes: the earlier "400 at >=256" was an
   artifact of self-induced state cycling + body-length effects, NOT a blob cap. With a small
@@ -610,10 +612,10 @@ FUN_00022198() FAILING — which happens BEFORE the decrypt in FUN_000289dc. spo
 - LAST UNREAD LINK: the module-side credential copy (korn event -> module struct). If the
   module's data field is smaller than 0x400, a ~970-byte token SMASHES it. That copy is the
   single highest-value static read remaining.
-- Protobuf wire markers (): username field 10 = 0x52, type field 20 = 0xA0 0x01,
+- Protobuf wire markers (daybreak): username field 10 = 0x52, type field 20 = 0xA0 0x01,
   auth_data field 30 = 0xF2 0x01; type 3 = AUTHENTICATION_SPOTIFY_TOKEN.
 
-## Final AP-layer battery + verdict (2026-12 (early Dec), night 3)
+## Final AP-layer battery + verdict (2026-12-05, night 3)
 
 Battery results (tokenType=accesstoken, minimal bodies, settled pacing):
 - Token lengths 0..960: all behaviors EXPLAINED (0 = empty reject; 1..960 = deep 500 =
@@ -652,7 +654,7 @@ static audit. Code execution via this path would require an instrumented environ
 scope for this setup. The deliverable remains the disclosure package: CWE-457 (clientKey
 uninitialized as the crypto gate) + the full architecture analysis (Reports 1-6).
 
-## WHA surface characterization (2026-12 (Dec), early am)
+## WHA surface characterization (2026-12-06, early am)
 
 - libamazonwha.so symbol inventory: the ENTIRE Whad:: class map is exported —
   AudioPipelineManager::handleGet (6272B, @0x46cfa1) + handleHead (1480B) = the /audio HTTP
@@ -667,9 +669,9 @@ uninitialized as the crypto gate) + the full architecture analysis (Reports 1-6)
   PROPFIND, MKCOL / DAV: 1" — UNCONDITIONAL civetweb OPTIONS output, NOT a live DAV handler
   (PROPFIND falls through to the framework 404). No DAV finding.
 - In progress: targeted Ghidra decompile of the WHA HTTP handlers (dump_selected on libamazonwha.so);
-  advisory on the ranked hunt plan running.
+  daybreak advisory on the ranked hunt plan running.
 
-## DIAL server identity CORRECTED (2026-12 (Dec), early am)
+## DIAL server identity CORRECTED (2026-12-06, early am)
 
 - The 8009/60000 HTTP layer = **usr/bin/dial-service** (399KB standalone binary, Nov 25 build
   date), embedding its own civetweb (DT_NEEDED: ace/app-framework/package-manager libs — NOT
@@ -684,7 +686,7 @@ uninitialized as the crypto gate) + the full architecture analysis (Reports 1-6)
 - Error page match confirms: both 55442 (WHA) and 8009/60000 (DIAL) serve civetweb-style
   "Error %d: %s" pages (WHA = libcivetweb-wha fork; DIAL = dial-service's own copy).
 
-## WHA handler decompile landed (2026-12 (Dec), am)
+## WHA handler decompile landed (2026-12-06, am)
 
 notes/wha-handlers.txt: 25 functions (2,102 lines) from libamazonwha.so — incl.
 AudioPipelineManager::handleGet (@0046cfa1, 448 lines of C), handleHead, onStartRequest
@@ -700,7 +702,7 @@ First read of AudioPipelineManager::handleGet:
   onStartRequest/onEndRequest (request lifecycle), HttpServerLibevent::handleHttpRequest +
   uriToPath (path handling), HttpSessionDataSink (cache writes), the RTP/time-sync parsers.
 
-## WHA parser dump round 2 (2026-12 (Dec), am)
+## WHA parser dump round 2 (2026-12-06, am)
 
 notes/wha-parsers.txt: 102 functions (the parser/data-sink/time-sync layer).
 - audioPipelineForUrl (@004759c0): exact-match std::map lookup of the requested URL against
@@ -713,7 +715,7 @@ notes/wha-parsers.txt: 102 functions (the parser/data-sink/time-sync layer).
 - Audit continues: handleGet's post-lookup response path, onStartRequest/onEndRequest,
   the cache write path, then 55444/55445 parsers.
 
-## dial-service audit round 1 (2026-12 (Dec))
+## dial-service audit round 1 (2026-12-06)
 
 notes/dial-decompile.txt: 464 functions (10,228 lines). The REST surface identified via
 string xrefs: kepler::net::dial::DialServiceImpl; handle_app_start (fcn.0004f640, 612B frame);
@@ -735,10 +737,10 @@ Read so far — ALL DEFENSIVE:
    exists — one "url" string found, unconfirmed).
 
 DIAL remaining threads: the APMF/kepler package-launch virtual-call target (the component
-resolution + IPC authorization = items 4-5); the Origin allowlisting logic;
+resolution + IPC authorization = daybreak's items 4-5); the Origin allowlisting logic;
 the /dial_data GET path (the additional-data server side).
 
-## DIAL launch authorization: LIVE finding (2026-12 (Dec))
+## DIAL launch authorization: LIVE finding (2026-12-06)
 
 **Unauthenticated DIAL app launch, origin check bypassable by omission.**
 - GET /apps/Netflix -> 200 DIAL XML (name/state/allowStop/additionalData; note
@@ -762,7 +764,7 @@ the /dial_data GET path (the additional-data server side).
   construction + the POST-body-to-launch-parameter flow (the parameter-injection play:
   body ending in '&' or containing DIAL_ADDITIONAL_DATA_URL= could override the data URL).
 
-## Launch-URI construction located: lcm_service PrelaunchManager (2026-12 (Dec))
+## Launch-URI construction located: lcm_service PrelaunchManager (2026-12-06)
 
 - The pkg:// launch URI is built in **usr/bin/lcm_service** (4.66MB) —
   orpheus::framework::lifecycleManager::prelaunchManager::PrelaunchManager
@@ -775,7 +777,7 @@ the /dial_data GET path (the additional-data server side).
   play: body metacharacters into the pkg:// query string).
 - IN FLIGHT: targeted Ghidra decompile of lcm_service (PrelaunchManager/launch/DIAL keywords).
 
-## Launch-chain deep trace: parameter-injection play REASSESSED (2026-12 (Dec))
+## Launch-chain deep trace: parameter-injection play REASSESSED (2026-12-06)
 
 - fcn.00338690 in lcm_service = the PRELAUNCH manager (speculative warm-up; log strings
   "No cached predictions, skipping prelaunch" / "AppActivityService not available") — its
@@ -784,7 +786,7 @@ the /dial_data GET path (the additional-data server side).
   implementations live in services (PuffinApp hosts launched components).
 - PuffinApp's pkg:// uses: com.amazon.gadgetsd, com.amazon.arol.nps — SYSTEM components,
   NO query strings. The internal launch scheme = structured IPC, not URI concatenation.
-- CONSEQUENCE: the -quoted launch format (pkg://<component>?<POST body>&DIAL_ADDITIONAL_
+- CONSEQUENCE: the daybreak-quoted launch format (pkg://<component>?<POST body>&DIAL_ADDITIONAL_
   DATA_URL=...) is the DOCUMENTED third-party integration format, not the internal path.
   The POST body likely does NOT get concatenated into a launch URI internally ->
   the parameter-injection play (body '&' / DIAL_ADDITIONAL_DATA_URL override) is
@@ -796,7 +798,7 @@ the /dial_data GET path (the additional-data server side).
   unexplored binary), (b) the WHA 55445 RTP frame parsers + 55444 time-sync (untouched,
   unauthenticated datagram parsing), (c) Matter pre-CASE (DoS-class).
 
-## 55444/55445 characterization (2026-06-12... 2026-12 (Dec), late)
+## 55444/55445 characterization (2026-06-12... 2026-12-06, late)
 
 - **55444 UDP time-sync: responds to ARBITRARY unauthenticated packets (LIVE).** Reply format
   = echo(first 8 bytes of the payload) + 0004e824 (constant) + a 4-byte incrementing
@@ -813,7 +815,7 @@ the /dial_data GET path (the additional-data server side).
 - TimeSyncServer symbols: serverThread (6,164B @0x34c391) = the UDP loop; serverThreadLoop,
   TimeSyncSession class, checkTimeSyncStats(shared_ptr<Device>) (per-registered-device stats).
 
-## WHASP framing DECODED + the decoder-config surface (2026-12 (Dec))
+## WHASP framing DECODED + the decoder-config surface (2026-12-06)
 
 - **WHASP TCP frame format (55445 receiver side): [4-byte BIG-ENDIAN length L][L bytes]**,
   L in 1..1024 ("suspicious payload size" rejection outside the range — confirmed live:
@@ -834,7 +836,7 @@ the /dial_data GET path (the additional-data server side).
 - NEXT: connectedSocketAcceptor's config-byte parse (the message -> AVStream/PlaybackConfig
   layout), then openCodec's codec-parameter handling. Then live probes with crafted configs.
 
-## WHASP audit round 2 (2026-12 (Dec), late)
+## WHASP audit round 2 (2026-12-06, late)
 
 - The acceptor (connectedSocketAcceptor @0x6b17ad, 6,140B) does NOT call AVDecoderDelegate::
   create — the create call is INSIDE readHeader (0x6af804, confirmed in the r2 dump). The
@@ -851,7 +853,7 @@ the /dial_data GET path (the additional-data server side).
   message layout (AVStream/PlaybackConfig assembly from the read bytes); (2) craft live config
   messages with a valid structure; (3) then openCodec/decode with crafted RTP frames.
 
-## WHASP config-gate differential probe (2026-12 (Dec), very late)
+## WHASP config-gate differential probe (2026-12-06, very late)
 
 - readHeader full r2 read: 4B BE length read+validate -> a second readBytes of the config
   (length arithmetic entangled with the connection read-buffer state) -> NUL-terminate ->
@@ -867,7 +869,7 @@ the /dial_data GET path (the additional-data server side).
   extract the exact config layout, (3) craft a config that passes the gate (oracle: connection
   persists waiting for RTP frames instead of immediate EOF), (4) then the RTP-frame phase.
 
-## WHASP final assessment (2026-12 (Dec), night)
+## WHASP final assessment (2026-12-06, night)
 
 - writeHeader (sender) CONFIRMS the frame format: [4-byte byte-reversed (BE) length][payload]
   — same framing both directions. The length checks (vs 0xf/1) = the payload string size.
@@ -888,7 +890,7 @@ the /dial_data GET path (the additional-data server side).
 - The campaign's stage-1 verdict stands: CWE-457 (Spotify) + the DIAL unauthenticated launch
   are the findings; code execution remains behind session-gated or session-absent surfaces.
 
-## FULL TCP PORT SCAN + two new services (2026-12 (Dec), night 2)
+## FULL TCP PORT SCAN + two new services (2026-12-06, night 2)
 
 Full 1-65535 TCP scan (500-way concurrent, 106s): **9 open ports** —
 4070, 5541, 8009, 60000, 55442, 55443, 55445 (known) + **1080 + 8888 (NEW)**.
@@ -910,7 +912,7 @@ Full 1-65535 TCP scan (500-way concurrent, 106s): **9 open ports** —
 - Remaining unexplored paths for stage 1: the OTA/DNS-MITM parser play, Zigbee/Thread
   802.15.4 radio stack, BLE pairing/GATT, SoftAP setup portal, Matter pre-CASE, USB-C gadget.
 
-## Radio-surface enumeration (2026-12 (Dec), night 3)
+## Radio-surface enumeration (2026-12-06, night 3)
 
 The TCP surface is exhausted (9 ports, all characterized). The remaining paths = the radios:
 
@@ -927,7 +929,7 @@ The TCP surface is exhausted (9 ports, all characterized). The remaining paths =
 - The next audit: the BT host framework's pre-pairing parsing (advertising/HCI/GATT), then
   the Zigbee HAL's incoming-message path.
 
-## BT stack architecture (2026-12 (Dec), night 4)
+## BT stack architecture (2026-12-06, night 4)
 
 - ace_bt_framework_server = an IPC SERVER: clients (btclient, ace_bt_cli, apps) talk to the
   BT manager over AIPC; the access control (libace_bt_manager_access_control.so, 10KB) =
@@ -943,7 +945,7 @@ The TCP surface is exhausted (9 ports, all characterized). The remaining paths =
 - The pre-pairing exposure question now scoped to: the manager core's advertising/inquiry/
   HCI-event parsing (attacker = any nearby BLE/BT device pre-pairing).
 
-## The vendor BT stack located (2026-12 (Dec), night 5)
+## The vendor BT stack located (2026-12-06, night 5)
 
 **libbluetooth-stack-fos8.so.1 — 4.7MB — the full Bluetooth host stack** (fos8 vendor):
 the advertising-report parse, connection setup, L2CAP/RFCOMM/SDP/GATT/SM-SMP — ALL the
@@ -961,7 +963,7 @@ pre-pairing parsing lives here. The biggest unaudited binary on the device.
   connection-request/ACL setup, the SM/SMP pairing frames (legacy pairing = the classic
   crypto/parse bug class), the L2CAP signaling (connection parameter updates pre-config).
 
-## THE ZIGBEE STACK = ZBOSS (2026-12 (Dec), night 6)
+## THE ZIGBEE STACK = ZBOSS (2026-12-06, night 6)
 
 **libacehal_zigbee.so contains the FULL ZBOSS Zigbee stack** (the DSR commercial stack):
 nwk_frame_indication (the NWK header parse, reads from global.sockfd = the interface to the
@@ -988,7 +990,7 @@ ZBOSS, attempt %d" — the watchdog restarts the stack on crash — they EXPECT 
 - NEXT: (1) the ZBOSS version fingerprint, (2) the known-CVE mapping (the 2020 ZBOSS
   advisories), (3) the targeted audit of the matched functions (the ZCL parse!).
 
-## THE STAGE-1 PLAYBOOK FOUND: Synacktiv Pwn2Own 2026 Zigbee->RCE (2026-12 (Dec), night 7)
+## THE STAGE-1 PLAYBOOK FOUND: Synacktiv Pwn2Own 2026 Zigbee->RCE (2026-12-06, night 7)
 
 "Make it Blink: Over-the-Air Exploitation of the Philips Hue Bridge" (Synacktiv, Pwn2Own
 Cork 2026, 3rd place) = the EXACT attack class for the Echo's ZBOSS surface:
@@ -1020,7 +1022,7 @@ THE ECHO'S AUDIT TARGETS (mapped to our surface):
   technique.
 - The function-pointer target: the frame-read callback (the Synacktiv equivalent).
 
-## Stage-1 path setup (2026-12 (Dec), night 8)
+## Stage-1 path setup (2026-12-06, night 8)
 
 - **Allocator: glibc 2.35** (lib/libc.so.6, GLIBC_2.35) — the Yocto kirkstone-era glibc.
   The heap exploitation = the modern ptmalloc techniques: the tcache with SAFE-LINKING
@@ -1034,7 +1036,7 @@ THE ECHO'S AUDIT TARGETS (mapped to our surface):
 - The Synacktiv methodology mapped: the manufacturer-specific ZCL handlers first, then the
   commissioning/download state machines, then the allocator-relative exploitation.
 
-## ZBOSS audit round 1 (2026-12 (Dec), night 9)
+## ZBOSS audit round 1 (2026-12-06, night 9)
 
 - The full ZBOSS decompile: 3,939 functions / 139,230 lines (notes/zboss-decompile.txt).
 - The MTK radio-protocol parser (zb_mtk_proto_recv_data, from zb_mtk_proto.c) DECODED:
@@ -1054,7 +1056,7 @@ THE ECHO'S AUDIT TARGETS (mapped to our surface):
   metering, color_control, groups, appliance_events — the cluster command handlers list
   (all named, all auditable).
 
-## THE BT STACK = AOSP FLUORIDE 2.1 (2026-12 (Dec), night 10)
+## THE BT STACK = AOSP FLUORIDE 2.1 (2026-12-06, night 10)
 
 **libbluetooth-stack-fos8.so.1 = the AOSP Fluoride Bluetooth stack** (the Yocto recipe
 bluetooth-stack/2.1-r0, the git build, libchrome inside). The build path:
@@ -1079,7 +1081,7 @@ neon-vfpv4-poky-linux-gnueabi/bluetooth-stack/2.1-r0/git/
 NEXT: (1) fingerprint the exact AOSP tag (the libchrome version/the commit markers), (2)
 fetch the AOSP source for the diff, (3) the known-CVE patch diffing against the decompile.
 
-## Fluoride GATT audit: CVE-2023-40129 PATCHED (2026-12 (Dec), night 11)
+## Fluoride GATT audit: CVE-2023-40129 PATCHED (2026-12-06, night 11)
 
 - build_read_multi_rsp located: FUN_001adf9c @0x1adf9c (gatt_sr.cc, the source line refs in
   the VLOG calls confirm it), in the 11,062-function decompile.
@@ -1097,7 +1099,7 @@ fetch the AOSP source for the diff, (3) the known-CVE patch diffing against the 
   overflow, the Google Red Team OffensiveCon 2025 PoC) — the fixed-length (non-variable)
   read-multi path + the prepared-write handling; the other Fluoride CVEs 2021-2025.
 
-## Fluoride audit: CVE-2022-20229 PATCHED (2026-12 (Dec), night 12)
+## Fluoride audit: CVE-2022-20229 PATCHED (2026-12-06, night 12)
 
 - The HFP-client CIND list-item handler located at ~0x204e44-0x2051xx (r2) via the literal-pool
   delta scan (the func-name string bta_hf_client_handle_cind_list_item @0x35960c + the format
@@ -1120,7 +1122,7 @@ fetch the AOSP source for the diff, (3) the known-CVE patch diffing against the 
 - The method is proven and repeatable: the CVE -> the OSV/fix commit -> the binary pattern
   (the literal-pool delta scan locates the functions the decompile missed).
 
-## ZBOSS audit round 2: the ZCL dispatch table + the messaging handler (2026-12 (Dec), night 13)
+## ZBOSS audit round 2: the ZCL dispatch table + the messaging handler (2026-12-06, night 13)
 
 - zb_zcl_handle (the dispatcher): check_accept_command gate -> header[0x15] (the direction)
   routes to zb_zcl_handle_specific_commands (the cluster-specific/custom commands — the
@@ -1142,7 +1144,7 @@ fetch the AOSP source for the diff, (3) the known-CVE patch diffing against the 
   (0x700 — the strings/time), the app-callback layer (the ACE adapter's cluster callbacks),
   and the OTA image-block receive path.
 
-## ZBOSS audit round 3: the OTA client handler + THE ADDRESS DELTA (2026-12 (Dec), night 14)
+## ZBOSS audit round 3: the OTA client handler + THE ADDRESS DELTA (2026-12-06, night 14)
 
 - **THE GHIDRA<->ELF DELTA FOUND: Ghidra = ELF vaddr + 0x10000** (verified: zb_zcl_handle
   the ELF = 0x8c8f9, the Ghidra = 0x9c8f8). All earlier cross-references were off by 0x10000!
@@ -1160,7 +1162,7 @@ fetch the AOSP source for the diff, (3) the known-CVE patch diffing against the 
 - The remaining: the ACE-adapter OTA callback (the image-block data copy — the Synacktiv
   class!), the door-lock/price app callbacks, CVE-2021-0431, the vendor profiles.
 
-## ZBOSS audit round 4: the ACE callback layer (2026-12 (Dec), night 15)
+## ZBOSS audit round 4: the ACE callback layer (2026-12-06, night 15)
 
 - acehal_call_incoming_msg_callback (724B @ELF 0x2a26d) DECODED: the frame-header field
   extraction into a FIXED 0x64-byte stack struct — the byte/halfword stores at the fixed
@@ -1174,7 +1176,7 @@ fetch the AOSP source for the diff, (3) the known-CVE patch diffing against the 
   queue+bounds) -> the ZCL header/dispatcher (bounded) -> the cluster handlers (bounded
   dispatchers) -> the ACE callback (fixed-field copies) -> ace_zigbee_service (UNAUDITED).
 
-## FINAL CAMPAIGN VERDICT (2026-12 (Dec), night 16)
+## FINAL CAMPAIGN VERDICT (2026-12-06, night 16)
 
 The Zigbee chain is CLOSED: ace_zigbee_service (275 fns decompiled) = a thin orchestration
 service — the largest function is 124 lines (the timers/key-value/join state machines via
@@ -1214,7 +1216,7 @@ this device was hardened end-to-end by its vendor.
 The VRP package stands on its own; the stage-1 quest produced the exhaustive negative
 result that makes those findings credible and the device analysis publishable.
 
-## Port 8888 IDENTIFIED + the ADB path decoded (2026-12 (Dec), night 17)
+## Port 8888 IDENTIFIED + the ADB path decoded (2026-12-06, night 17)
 
 - **8888 = the socks proxy's TRANSPARENT-MODE listener** (the "transparent_mode on port %d"
   from usr/bin/socks). The protocol: the client sends a host:port request; the proxy resolves
@@ -1236,7 +1238,7 @@ result that makes those findings credible and the device analysis publishable.
 - The debug-shell.service = the STOCK systemd generator unit (the tty9 root shell) — gated
   on /dev/tty9 existing, NOT enabled in the wants.
 
-## OTA/DNS-MITM experiment: FAILED + the Echo offline (2026-12 (Dec), night 18)
+## OTA/DNS-MITM experiment: FAILED + the Echo offline (2026-12-06, night 18)
 
 The experiment (the ARP-spoof the Echo through the Mac + the pf DNS redirect + the capture
 responder) = FAILED: no DNS traffic ever reached the responder (the capture stayed empty).
@@ -1264,10 +1266,10 @@ experiment violated its own "validate the forward path first" precondition.
 LESSON RECORDED: any future MITM = the forward-path validation first (the ping through the
 Mac BEFORE the spoofing starts), and the Echo-side connectivity monitor during the test.
 
-## MITM EXPERIMENT CORRECTION (2026-12 (Dec), night 19)
+## MITM EXPERIMENT CORRECTION (2026-12-06, night 19)
 
 **The Echo was NEVER down.** The user confirmed the device working (the music + Alexa)
-throughout. The verification: the Spotify zeroconf responds normally at 192.0.2.109:4070
+throughout. The verification: the Spotify zeroconf responds normally at 192.168.8.109:4070
 (the same deviceID e6ba5c25, the same key), the DIAL 8009 responds 200.
 
 The "offline" readings = MY DIAGNOSTICS failing: the ICMP ping (100% loss) and the ARP
@@ -1285,7 +1287,7 @@ All revert steps remain (the pf disabled, the forwarding off, the spoofer killed
 LESSON: the diagnostics must use the TCP probes (the working method), not the ICMP/ARP
 display, on this Mac state.
 
-## Fluoride audit: CVE-2021-0431 PRESENT (2026-12 (Dec), night 20)
+## Fluoride audit: CVE-2021-0431 PRESENT (2026-12-06, night 20)
 
 - avrc_copy_packet located in the decompile (the avrc_api.cc function cluster FUN_00166xxx):
   the size = MAX(len,0xf) + 8 + MAX(offset,rsp_pkt_len); **the allocation = FUN_0012af30
@@ -1307,7 +1309,7 @@ display, on this Mac state.
 - CVE-2022-20229 (HFP RCE, CVSS 9.8) = PATCHED
 - CVE-2021-0431 (AVRCP info disclosure, paired) = **PRESENT — a real finding for the package**
 
-## Matter pre-CASE audit opened (2026-12 (Dec), night 21)
+## Matter pre-CASE audit opened (2026-12-06, night 21)
 
 - The Matter stack = **libCHIP.so (3.5MB)** — the CHIP SDK (the source paths: src/app,
   src/protocols/secure_channel/CASEServer/CASESession/PairingSession/MessageCounterManager,
@@ -1321,7 +1323,7 @@ display, on this Mac state.
   PairingSession/MessageCounterManager/Sigma1) in flight.
 - The CVE-2021-0431 result folded into the ledger: PRESENT (the AVRCP malloc leak).
 
-## Matter pre-CASE audit COMPLETE (2026-12 (Dec), night 22)
+## Matter pre-CASE audit COMPLETE (2026-12-06, night 22)
 
 ParseSigma1 (chip::CASESession::ParseSigma1 @0x25193c) decoded — the Sigma1 TLV parse:
 - The TLVReader with the STRICT tag/type checks at EVERY element: the initiator random
@@ -1357,7 +1359,7 @@ ParseSigma1 (chip::CASESession::ParseSigma1 @0x25193c) decoded — the Sigma1 TL
 ### THE AUDITS REMAINING: NONE. Every reachable surface = audited, diffed, or formally
 closed. The free-tier campaign = COMPLETE. The package = ready for submission.
 
-## libace_bt_mce_api.so audit COMPLETE (2026-12 (Dec), night 23) — the MAP/BMessage parser
+## libace_bt_mce_api.so audit COMPLETE (2026-12-06, night 23) — the MAP/BMessage parser
 
 The MAP client's parse layer (116 functions decompiled, notes/mce-decompile.txt) — the
 functions parsing the MAP data from a PAIRED phone:
@@ -1390,3 +1392,26 @@ The 0-day hunt paths EXHAUSTED for this session:
 The remaining undiscovered-bug surface = the big manual-only regions (the bta_mapc_internal/
 pbapc_internal 6KB+ assembly functions, the deep Fluoride layers) — the multi-session
 assembly reading beyond this campaign's scope.
+
+## NEW FINDING: ZBOSS Green Power pre-auth under-read (2026-12-06, night 24)
+
+**zb_dgp_data_ind (zgp_stub.c), the ELF 0xafb4c** — verified independently in the decompile:
+
+The secured-GPDF path: cut_left(*(meta+0x23)+1) strips the NWK header + the command byte;
+then IF (meta+0x26 == 3 [the GP state] && meta+0x13 & 0x18 [the extended/security bits]):
+`*(uint32_t*)(meta+0x38) = *(uint32_t*)(begin + len - 4)` — the MIC extraction WITHOUT
+any len>=4 check. zb_buf_cut_right(buf, 4) runs AFTER and contains the len<4 ->
+zb_verify abort — the check exists but the invalid load happens FIRST.
+
+Reachability: the unauthenticated 802.15.4 GP frame -> zb_mcps_data_indication (the MAC
+frame type 3 schedules the GP handler directly) -> zb_gp_mcps_data_indication ->
+zgp_parse_gpdf_nwk_hdr -> zb_dgp_data_ind. The GP state 3 = the proxy-commissioning
+window (pre-security); the existing GP table entries = the paired-peer reachability.
+
+Impact: (1) the reliable remote DoS — the zb_verify abort kills the Zigbee stack (the
+watchdog restarts it = the repeatable re-trigger); (2) a 4-byte under-read copies the
+ZBOSS pool headroom into the metadata MIC field (the disclosure path not established).
+The fix: the len>=4 gate before the MIC load (the upstream ZBOSS).
+
+Reachability constraint: the live PoC needs an 802.15.4 transmitter (the nRF52840) and
+an active/inducible commissioning window. The static evidence = complete.
