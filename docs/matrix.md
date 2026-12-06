@@ -96,7 +96,7 @@ kernel extracted and compared against HF-236's:
 **Disclosure framing adjustment:** affectedness is source-verified in the latest published
 GPL source tree, and the source lineage is unchanged in both analyzed production builds.
 The backport state of CVE-2026-43499 and CVE-2026-139281 in the current (HF-254+) kernel
-build cannot be verified externally (no kallsyms, no newer source drop) — **the VRP reports
+build cannot be verified externally (no kallsyms, no newer source drop) — **the findings reports
 ask Amazon to confirm the backport state for current production builds**, which is a normal
 triage interaction for patch-gap reports.
 

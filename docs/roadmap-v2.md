@@ -93,10 +93,10 @@ kernel — **the compat syscall layer is an explicit trust boundary**.
   insufficiently authenticated configs).
 - eMMC EXT_CSD read-only decode (PARTITION_CONFIG, BOOT_CONFIG_PROT, write-protect states)
   — needs live device or a cooperative dump; defer.
-- Secrets scan across both slots/recovery/factory scripts (report privately, never in notes).
-- Disclosure: architecture clarification report to Amazon VRP first (dual-chain observation),
-  separate actionable defects after demonstrated impact; evidence bundle with hashes;
-  explicit coordinated-publication request.
+- Secrets scan across both slots/recovery/factory scripts (any found secrets are
+  excluded from publication).
+- Disclosure: full disclosure publication in this repository; the findings report + the
+  evidence bundle with hashes; published as found.
 
 ## Standing limitations
 
