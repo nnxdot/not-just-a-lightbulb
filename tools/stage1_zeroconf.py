@@ -115,8 +115,8 @@ if __name__ == '__main__':
     info = get_info()
     if not isinstance(info, dict):
         print('getInfo failed:', info); sys.exit(1)
-    device_id = info['deviceID']
-    device_pub = info['publicKey']
+    device_id = info.get('deviceID') or ''
+    device_pub = info.get('publicKey') or ''
     print(f"device_id={device_id}")
 
     username = 'fuzzuser'

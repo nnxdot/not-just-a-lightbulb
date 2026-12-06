@@ -49,7 +49,7 @@ def send(p):
 
 req = urllib.request.Request(f'http://{HOST}:{PORT}/spotifyConnect?action=getInfo')
 info = json.loads(urllib.request.urlopen(req, timeout=5).read())
-device_id, device_pub = info['deviceID'], info['publicKey']
+device_id, device_pub = info.get('deviceID', ''), info.get('publicKey', '')
 print(f'alive before: {alive()}')
 
 probes = [
