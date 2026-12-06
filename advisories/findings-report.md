@@ -1,10 +1,8 @@
-# Draft — Architecture/Design Clarification Report to Amazon VRP
+# Findings report — architecture & vulnerabilities of the Echo Show 11 (Vega OS)
 
-**Status: DRAFT for review — not yet submitted.**
-
-Per our disclosure advisor: the dual-chain and Smack observations go in first as **design
-clarifications** (precise questions backed by evidence, no bypass claims); the four
-source-confirmed kernel CVEs go as **separate defect reports** (one per root cause).
+This is the consolidated findings document: the architecture observations, the four
+source-verified kernel CVEs, and the service-level findings. Full disclosure — everything
+here is published as found, with remediation notes for each item.
 
 ---
 
@@ -68,10 +66,10 @@ on the selection state.
 
 ---
 
-## Reports 2–5 — Separate kernel defects (source-verified in Amazon's GPL tree)
+## Kernel defects (source-verified in Amazon's GPL tree)
 
-Each would be its own VRP submission, root cause separated, evidence = the vendor source
-file + line numbers + the upstream fix commit + the shipped OTA provenance chain.
+Each defect listed separately by root cause, evidence = the vendor source file + line
+numbers + the upstream fix commit + the shipped OTA provenance chain.
 
 | # | Defect | Source evidence | Fix status |
 |---|---|---|---|

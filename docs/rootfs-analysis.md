@@ -106,7 +106,7 @@ unsquashfs -xattrs). This is a pending item daybreak flagged as high-priority ev
   walkthroughs). First public empirical documentation of this asymmetry.
 - Consequence: no sanctioned sideload path on Echo Vega hardware → the GhostLock chain is
   blocked at stage 1 (foothold) despite the confirmed stage 2 (source-verified kernel LPE).
-- Open question for Amazon VRP (architecture report): why does the Echo variant lack the
+- Open question for Amazon (architecture report): why does the Echo variant lack the
   developer flow, and what is the sanctioned development path for Echo Vega devices?
 
 ## LIVE network surface (2026-12-05, device 192.168.8.109 = amazon.local, MAC FC:0F:76:2C:8D:71)
@@ -200,7 +200,7 @@ The full device↔cloud transport map was recovered (endpoints, auth headers, tr
 
 - No weak crypto, no private keys, no forgeable package chain.
 - The mkcert dev CA + test stacks + HTTP OTA path = **trust-hygiene findings** for the
-  VRP report (not footholds by themselves).
+  findings report (not footholds by themselves).
 - Stage 1 remains RE-bound: the five live services each need their binary's parser
   logic reversed (Spotify Zeroconf manager, DIAL, WHA protocols, AIPC). Weeks-scale,
   uncertain — the honest cost of this path.
@@ -547,7 +547,7 @@ The zeroconf chain is now attacker-controlled THROUGH the transport gate (live-p
 the credential-framing parser with controlled plaintext (static-proven bypass). Every downstream
 layer reviewed so far is bounds-checked; no memory-safety defect found. Code execution would require
 a new RE campaign on the AP protocol layer behind the credential injection, with low odds. The
-finding set (CWE-457 + grooming + gate bypass) is disclosure-ready and added to the VRP package as
+finding set (CWE-457 + grooming + gate bypass) is disclosure-ready and added to the findings package as
 Report 6.
 
 ## CORRECTION: error 15 = SDK 0xf (pre-decrypt state check), groom NOT demonstrated (2026-12-05, late)
@@ -1213,7 +1213,7 @@ this device was hardened end-to-end by its vendor.
 2. The DIAL unauthenticated app-launch finding (live-verified)
 3. Reports 1-5: the architecture clarification + the 4 source-verified kernel CVEs
 4. The evidence manifest (26 artifacts, sha256) + the submission README
-The VRP package stands on its own; the stage-1 quest produced the exhaustive negative
+The findings package stands on its own; the stage-1 quest produced the exhaustive negative
 result that makes those findings credible and the device analysis publishable.
 
 ## Port 8888 IDENTIFIED + the ADB path decoded (2026-12-06, night 17)
@@ -1350,7 +1350,7 @@ ParseSigma1 (chip::CASESession::ParseSigma1 @0x25193c) decoded — the Sigma1 TL
 | Matter | the stack = the CHIP SDK | upstream-fuzzed, defensive |
 | Kernel | 4 source-verified CVEs | banked |
 
-### THE FINDINGS FOR THE VRP PACKAGE (3 real + 4 kernel)
+### THE FINDINGS PACKAGE (3 real + 4 kernel)
 1. CWE-457 (the Spotify crypto gate on uninitialized memory) — live-characterized
 2. The DIAL unauthenticated app launch (the origin-omission bypass) — live-verified
 3. CVE-2021-0431 PRESENT (the AVRCP uninitialized-heap leak to paired devices)
@@ -1441,3 +1441,400 @@ open-source project (the GHSA exists) — the Echo = the affected distribution. 
 disclosure value = the affected-device confirmation for the existing CVE, not a new
 bug. Fold into the package as the "the affected-build confirmation" note under the
 Avahi finding, with the honest live-repro negative.
+
+## The chain-hunt local pass (2026-12-07, midday) — daybreak's shortlist, shape-checked locally
+
+Daybreak's chain-hunt delegate died on its usage cap mid-run but left a shortlist
+(AVCTP/AVDTP reassembly, GATT client prepared-write, SDP attribute insertion,
+GATT/L2CAP paths). Checked each against the shipped decompile BEFORE burning quota:
+
+1. **AVDT msg reassembly (FUN_0016440c, CORRECTED 2026-12-07 — daybreak identified it via the avdt_msg_asmbl error string; it is NOT L2CAP FCR)** — BOUNDED. Start frames: total
+   (offset+len+8) > 0x1010 → drop, alloc = the same sum. Continue/END: memcpy guarded
+   by `buf->offset + len < 0x1009` → max write end 8+4104 = alloc cap 0x1010. SIGNED
+   short arithmetic but offset can't exceed 4105. Negative.
+2. **SDP discovery client add_attr (attr_rsp parse)** — the checks are present:
+   "bad length in attr_rsp", "SDP - Attribute length beyond p_end". Negative.
+3. **sdp_copy_raw_data** — both paths clamped to min(remaining dest space, 0x1000).
+   One theoretical: the dest-space calc is a SIGNED `len - offset` cast to uint — if
+   offset > len were reachable the clamp vanishes. No path found to reach that state.
+   Weak, parked.
+4. **GATT server write-req dispatch (FUN_001a1fd4) + attp_build_value_cmd
+   (FUN_001a1678)** — builds responses into FRESH allocs of mtu+0x15 with a proper
+   truncation clamp ("attribute value too long, to be truncated to %d"). The 0x16
+   (prep write) offset is only ECHOED back in the rsp, never used as a write index
+   in this layer. Negative at the stack layer (the vendor HAL attr-write is the next
+   layer down, un-audited).
+5. **AVCT browse-channel send (FUN_0015daa4)** — MTU guard present
+   ("msg len exceeds peer mtu"). Negative.
+
+Still open for daybreak (the CVE database is the edge): the AVCT/AVDT RECEIVE
+reassembly (avct_msg_ind / avdt msg parse — no VLOG refs in the decompile for those
+files, needs the CVE list to find the fn), the GATT CLIENT (gattc) prep-write queue,
+and the vendor MAPC/PBAPC internals. The daybreak retry is scheduled for right after
+the quota reset with these negatives pre-loaded so it skips them.
+
+## The discovery-gate delegate partial (2026-12-07, before the quota reset)
+
+Daybreak's discovery-gate task ALSO hit the usage cap, but its last message delivered
+the key half: **both the SSDP and the passive-UDP listeners only arm after
+startDiscovery()** — the hard lifecycle gate is CONFIRMED in libSmartHomeDiscoveryProtocols.so.
+That matches the live result: the idle Echo ignores the phantom injections. The
+unfinished half = the parser requirements (the exact SSDP status-line / LOCATION
+checks, the URL parsing) — moved to local work on the 208KB lib (no daybreak needed).
+
+## The discovery-ingestion gate: fully decompiled (2026-12-07, pm) — the daybreak-parser question answered locally
+
+Built the Ghidra 12.2 native decompiler for macOS arm64 (the missing os/mac_arm_64/decompile
+was built from the shipped sources in ~15s via the community build script) and dumped ALL 669
+functions of libSmartHomeDiscoveryProtocols.so → notes/discovery-protocols-decompile.txt
+(31k lines, note the Ghidra = ELF+0x10000 address convention, same as the BT libs).
+
+The complete SSDP ingestion pipeline (all previously un-audited):
+
+1. GATE (startDiscovery lifecycle): the SSDP listener + the passive UDP listeners + mDNS
+   arm ONLY inside startDiscovery() — confirmed in the decompile (the receiveSsdpResponses
+   loop, the UDP listener flags at +0x64/+0x70, the mDNS poller/client allocation).
+   THE IDLE DEVICE INGESTS NOTHING. This kills the idle-state attack; the attack window =
+   an active discovery scan (the user's Alexa app scan OR the periodic silent discovery).
+2. PAYLOAD GATE: SsdpManager::createDevice REJECTS the response unless the payload CONTAINS
+   the exact prefix "HTTP/1.1 200 OK" (case-sensitive find, the missing prefix → the
+   MissingSsdpOk metric). My earlier probes DID include it — passed.
+3. HEADER PARSE: buildSsdpDevice splits the payload on \r\n (0xa0d), then splits each line
+   on ": " (0x3a) and parses the VALUE as a REGEX: `(.*)\:\ ` (case-insensitive, the
+   compiled regex verified in .rodata at 0x2a294). Every "key: value" line becomes a
+   case-UPPERED header key in a map. No size caps at this layer — the map holds ALL
+   headers with NO length validation.
+4. FIELD GATE: the serialized header map is stored on the device object; the required key
+   = "LOCATION" (hashed, looked up explicitly). If absent → the LocationDoesntExist /
+   MissingSsdpLocation metric and the device is DROPPED.
+5. DEVICE BUILD: SsdpDevice(ip, LOCATION-value, header-map-serialized-protobuf). NO URL
+   fetch in this lib — the LOCATION string is only stored + passed upstream.
+6. DEDUP: receiveSsdpResponses dedupes by hashing the DEVICE IP (std::hash of the
+   getIPAddress string). DUPLICATE IPs ARE DISCARDED (event=duplicatedDeviceDiscovery).
+   → the FIRST spoof per source-IP wins within the dedup window.
+7. UPSTREAM: SsdpManager::handleDeviceAvailable (the ipString becomes
+   WiFiDeviceDescription(shared discoveryInterface, ipString, ...) → the listener's
+   onDeviceAvailable → Handler message → DiscoveryManagerEventListener::onDeviceAvailable →
+   the std::function callback (param_1+0x48) → libSmartHomeLocalSkillsAdapter
+   DiscoverySession::onDeviceDescriptionAvailable → LocalSkillsUtility::identifyEndpoints
+   → THE V3 API IdentifyEndpoints REQUEST (MdnsIdentifyEndpointsPayload:
+   hostName + serviceName + the DNS-TXT map). THE DEVICE IS REGISTERED AS A CANDIDATE.
+
+THE UDP-BROADCAST PATH (the Tuya/LIFX-class ports): receiveUDPBroadcastResponses = NO
+content filter at all — "Payload size %d" logged, ANY datagram accepted (the "test-gateway"
+probe and the malformed LIFX frame DID construct UDPBroadcastDevice entries — the fields =
+ip + the ephemeral source port + the RAW PAYLOAD bytes). The device = WiFiDeviceDescription
+with RawResponseIdentifyEndpointsPayload(raw bytes). Then isDuplicateDevice by ip, then the
+same onDeviceAvailable → identifyEndpoints chain.
+
+THE INJECTION SURFACE (updated):
+- The SSDP spoofed response WITH "HTTP/1.1 200 OK" + LOCATION (any URL) → the phantom
+  SsdpDevice → identifyEndpoints(hostName=our-LOCATION-ish?, ...) — the mDNS payload uses
+  the device's OWN fields (the hostName/serviceName from the MDNS device); for the SSDP
+  device the payload = the raw response bytes... the vtable payload type per device.
+- The UDP 50020-50040 / Tuya / LIFX reply with ANY bytes → the phantom UDPBroadcastDevice
+  with OUR raw payload — no filters. The dedup = per-source-IP.
+- The upstream consumer = identifyEndpoints → the V3 API request over the LOCAL CONN (the
+  api::v3 = the local-v3 protobuf API to the AEX/ACES?) → the attacker-controlled payload
+  bytes flow into the V3 serializer/parser. THE ATTACK CHAIN = the phantom → identify →
+  the V3 API parse of OUR bytes (the RawResponseIdentifyEndpointsPayload passes our
+  datagram bytes into the api layer).
+- Plus the silent discovery: scheduleSilentDetection(isStartup=%d, delay=%d secs) in
+  libSmartHomeLocalSkillsAdapter = the PERIODIC silent discovery scans RUN WITHOUT THE
+  USER. If a silent scan is periodic (the delay = the startup timer), the ingestion
+  windows recur AUTOMATICALLY — the attack window recurs without user action.
+
+THE LIVE TEST PLAN (when the user taps Discover Devices):
+1. Pre-position the listener on the ATTACKER IP:port for the LOCATION fetch.
+2. During the scan: send the SSDP responses (the exact minimal shape: "HTTP/1.1 200 OK\r\n
+   LOCATION: http://ATTACKER:PORT/x\r\n" + ANY 'Key: Value' line) from ONE source IP (the
+   dedup!). ALSO send the UDP datagrams to 50020-50040/6667/38899 with the arbitrary
+   payload (the no-filter path).
+3. Watch: (a) the 9999 listener for the LOCATION fetch, (b) the V3 API identify request —
+   the phantom should emit a connection to OUR endpoint or to the local api.
+4. The corruption target: the RawResponseIdentifyEndpointsPayload → the V3 api parser.
+
+## The phantom-device live PoC (2026-12-07, ~12:34–13:00) — the full chain verified against the real device
+
+Six scans with the user's cooperation (voice "Alexa, discover my devices" + the app's
+Add-Device flow). The injector evolved v1→v4 (tests/inject_discovery*.py in the scratch
+dir); the evidence: the injector logs + a root tcpdump of ALL Echo packets + a TLS
+witness on :443.
+
+THE VERIFIED CHAIN:
+1. SCAN GATE (confirmed): the local discovery arms ONLY during a discovery scan. The
+   idle device ignores everything (v1: 179 rounds, silent even DURING the brand-targeted
+   app scan — that flow does NOT arm the generic local scan; the voice scan does).
+2. SCAN PROFILE (captured live): the Echo multicasts M-SEARCH ST='ssdp:all' +
+   ST='upnp:rootdevice' from SOURCE PORT 50000, every ~3s, for ~10s total, then stops.
+   (v1's silence explained: blind replies to :1900 instead of the M-SEARCH source port
+   = protocol-wrong; v2 replies to the source port = instant hit.)
+3. PARSER ACCEPTS (verified in the decompile + live): the response needs the exact
+   prefix "HTTP/1.1 200 OK" + a LOCATION header (regex '(.*)\:\ ' header parse,
+   case-uppered keys). No ST-match enforcement observed in practice.
+4. **THE ECHO FETCHES THE ATTACKER-CONTROLLED LOCATION URL** (the PoC hit, 3× across
+   scans: 12:45:24, 12:51:45, 12:56:11, 12:58:40). Fingerprint of the Echo's client:
+   GET, Accept: */*, Content-Type: application/json — Amazon's own HTTP stack, not a
+   browser. PRE-AUTH (no pairing involved) but SCAN-GATED.
+5. THE IDENTIFY HANDSHAKE: immediately after the fetch, the Echo opens TLS to the
+   attacker's IP:443 (HARDCODED port, ignoring the URLBase; tcpdump caught the SYNs at
+   12:54:17.896/.903, the TLS witness saw the connections at 12:58:40). ClientHello
+   SNI=None (bare-IP dial).
+6. **THE REGISTRATION GATE = CERTIFICATE VALIDATION**: the Echo rejects our self-signed
+   cert with TLSV1_ALERT_UNKNOWN_CA (twice, 12:58:40). The identify session validates
+   the server cert against its trust store. A phantom cannot complete registration
+   without a cert chaining to a CA the Echo trusts (likely the Amazon provisioning CA;
+   public CAs cannot issue private-IP SANs, so a trusted public cert is not obtainable
+   for a LAN IP). HONEST ASSESSMENT: this is a sound security control.
+7. Dedup: per source-IP per scan session (first response wins); the UDP no-filter path
+   (Tuya/50020-50040) was NOT exercised by the general voice scan (no UDP probes seen
+   on the sniffed ports during any scan — the probe-only test earlier remains the
+   evidence those listeners exist; what triggers them = still unknown).
+
+REPORTABLE FINDING (the phantom-device chain): a scan-gated, pre-auth, attacker-
+controlled HTTP fetch + attacker-directed TLS connection from the Echo during any
+discovery scan. Registration is cert-gated. Impact: limited DoS/spoofing annoyance +
+the attacker-controlled input into the identify stack. NOT a device-injection vuln
+by itself — the trust gate holds.
+
+RESIDUAL AUDIT SURFACES opened by this work:
+- the desc.xml IDENTIFY parser (it consumed our real UPnP XML; un-audited; what
+  shapes it accepts/rejects = unknown, silent failures)
+- RawResponseIdentifyEndpointsPayload → the V3 API chain (our raw UDP datagram bytes
+  flow into the api layer when the UDP path triggers)
+- the identify TLS client (the cert validation logic + what happens AFTER a valid cert)
+- the silent/periodic discovery scheduler (scheduleSilentDetection, delay=%d secs —
+  the periodic window that recurs without user action; its cadence = TBD via ADB logs)
+
+TOOLING NOTES for the future: Ghidra 12.2 on macOS arm64 needs the native decompiler
+(built once from the shipped sources into os/mac_arm_64/decompile); Ghidra = ELF+0x10000
+for these vendor libs; the owner check = JVM user.name vs project.prp OWNER.
+The Spotify app holds UDP *:1900 — SO_REUSEPORT (0x0200) shares it.
+
+## The identify-parser fuzzing round (2026-12-07, ~13:04) — content-invariant chain confirmed
+
+The multi-IP harness (8 aliases .241-.248, one desc.xml variant each: baseline / 32KB
+friendlyName / 200-level nesting / unclosed XML / 100 services / null bytes /
+SCPDURL traversal / 8KB path): ONE scan tested all 8 simultaneously.
+
+RESULT: all 8 desc.xml fetched (13:04:09-10), ZERO scpd fetches, and ~18 TLS attempts
+to attacker :443 in the same second (8 phantoms x 2 + retries), ALL rejected with
+TLSV1_ALERT_UNKNOWN_CA. The identify chain is CONTENT-INVARIANT: even unparseable XML
+advances to the TLS identify handshake. The desc.xml parse + the real identification
+happen INSIDE the TLS session (post-trust only). The desc-XML parser surface I ranked
+earlier is therefore NOT reachable pre-trust — the cert validation covers it.
+
+The reachable pre-auth surfaces after this round:
+(a) the scan-gated attacker-URL fetch (confirmed),
+(b) the attacker-driven TLS handshake (our ServerHello/cert = input into the Echo's TLS
+    lib; which lib = check the rootfs libssl/libgnutls/libwolfssl — TODO, low priority),
+(c) the UDP raw-response path (never triggered by the general scan; needs the probe
+    trigger — the firewall-accepted ports remain armed).
+Aliases removed after the round; no phantom ever registered (cert gate held throughout).
+
+## Daybreak's chain-hunt verdict (2026-12-07, ~13:3x) — bulletin-complete, no write primitive in the AOSP-diffable space
+
+The full triage of the platform/system/bt 2022-2024 write-risk CVEs against the shipped
+build: ALL matchable ones are PATCHED. Key verified items (decompile line evidence in
+the delegate report):
+- AVDT receive reassembly = CVE-2022-20411 fix PRESENT (the 0x1010 total-size guard
+  before alloc; continuations < 0x1008; oversize path logs avdt_msg_asmbl).
+- AVCT receive reassembly = CVE-2022-20469 fix PRESENT (located via the literal-pool
+  delta scan at 0x14f74a-0x14f94e: min packet-type-length + BT_DEFAULT_BUFFER_SIZE
+  checks; START total-size test before the allocator).
+- GATT client prepared writes = CVE-2023-20951 + CVE-2023-35658 both PRESENT
+  (the (len-4)&0xffff < 0x259 clamp + __memcpy_chk + "illegal prepare write response
+  length, discard"; the op_subtype save-before-terminate).
+- The vendor MAPC/PBAPC big function (r2 0x22bb34) = bta_ethermind_mapc_callback =
+  EVENT DISPATCH, not a raw parser; no attacker-length memcpy; the MAP request builders
+  allocate from local source lengths with 0x40/0x20 caps. Cannot consume the leak.
+- Also closed: 2022-20140/2022-20222/2022-20345 (code absent or unreachable), the SDP
+  AddAttribute family (local API, not remote), 2023-21250 (clamp before callback),
+  2024-0031/0039 (outbound builders), 2023-21096 (Gabeldorsche absent).
+- Remaining peer-facing AOSP fixes = disclosure/read/control-state, NOT writes.
+- ONE probable pre-fix residual: CVE-2024-0045 — smp_command_has_invalid_length exists
+  (line 306287) but has NO decompiled call from smp_proc_sec_req = the pre-fix shape.
+  ID-class (malformed-length read/state transition), BLE SMP path, not a write.
+
+BOTTOM LINE: the 0431 heap/ASLR disclosure remains useful only if another write
+primitive is found — none of the AOSP-diffable fixes supplies one in this build.
+The remaining un-diffable ground = the vendor Ethermind OBEX/MAP/PBAP/OPP receive
+paths (no upstream to compare; pure shape-hunting) + the follow-up verification of
+the CVE-2024-0045 SMP residual.
+
+## The OBEX-hunt delegate partial (2026-12-07, before the 18:06 quota wall)
+
+Died on the cap mid-run, but delivered a sharpened CVE-2024-0045 finding:
+- The SMP length validator is present AND broadly used — through
+  smp_command_has_invalid_parameters (the common path).
+- The RESIDUAL: the state-machine ACTION for Security Request BYPASSES that common
+  validator (the pre-fix shape, narrowed from "missing call in smp_proc_sec_req" to
+  the stripped action-table entry).
+- It was resolving the stripped action-table entry (binary-side, from the actual
+  function body) when the cap hit.
+TODO: resolve the SMP action-table entry for the Security Request action (local: the
+decompile + r2), then verify with daybreak after the 18:06 reset.
+
+## The SMP Security-Request action-table resolution (2026-12-07, local, daybreak's narrowed lead)
+
+Resolved locally (the literal-pool + BL-decoder toolchain): the "Security Request bypasses
+the validator" claim maps to the ETH (Ethermind vendor) SMP-over-BR code at 0x22395c —
+NOT the AOSP Fluoride smp_act.cc path:
+- The dispatch table (vaddr 0x3b3374, 15 entries, .data.rel.ro) is the ETH SMP cmd→action
+  map: {0x223ed1, 0x223d19, 0x223c11, 0x223b09, **0x22395d (SECURITY_REQ slot)**, 0x2237f1,
+  0x2236e1, 0x2235dd, 0x222959, 0x2233e5, 0x222885, 0x2227b1, 0x22335d, 0, 0x225f61}.
+- 0x22395c = btif_mapc-layer adjacent? NO — resolved: its tail logs "[BTIF_MAP]" strings,
+  its head validates the LCB role byte against <= 2 and fills a 0xc0-byte capability
+  struct from cb+0xd08 → it's the MAP-layer security request handler, NOT the AOSP SMP
+  action. (The earlier strings "avct_l2c_*" in the region 0x14e318-0x14e9c0 = the AVCT
+  LCB registration/dispatch tables — a different module entirely.)
+- The "No lcb for lcid %x" lookup (0x14efc8) = avct_lcb_util (avct_lcb.cc, decompile
+  line 211391) — registered via function-pointer tables, which is why the BL scan found
+  no direct callers.
+CONCLUSION: the 2024-0045-shaped residual in THIS build = the vendor ETH SMP/SMP-BR
+code path (0x223xxx), which the AOSP CVE fix does not cover and which daybreak has NOT
+yet audited. The verdict is still open: the Security-Request handler at 0x22395c
+DOES validate its role byte (cmp 2/bhi), so the AOSP pre-fix bug may simply not exist
+in the vendor implementation — but the 0x223xxx SMP-BR layer is otherwise un-audited.
+
+## The local OBEX/MAP response-parser pass (2026-12-07, continued; daybreak's tasks done locally)
+
+Mapped the full MAP-MCE OBEX response chain (the malicious-MSE-server surface):
+
+1. **map_mce_obex_callback (FUN_00253570)** — the MCE state machine on the OBEX events.
+   On connect-cfm it memset(auStack_f4,0,0xc0) and calls FUN_0025216c to parse the
+   response headers, then a per-event switch by the OPCODE (5=connect-cfm, 10/11=get-cfm,
+   0xc/0xd=put-cfm, ...). State-gated by (entity,state) checks before each action.
+2. **The header parser FUN_00251ecc (BT_obex_get_next_header)** — parses one OBEX header:
+   - 0x80 (1-byte): needs len>0 else "Header Length is Not Correct".
+   - 0x40 (byteseq): the LENGTH FIELD IS FULLY ATTACKER-CONTROLLED:
+     uVar10 = ntohs(hdr_len) - 3 — the extraction copies via an IN-PLACE byte-rotation
+     loop, NO additional copy; the caller's buffer gets a POINTER (param_4 = pbVar8).
+   - 0xc0 (4-byte): fixed 4.
+   - The auth-challenge/resp TLV walk (0x4d/0x4e): it walks the nested TLVs with the
+     per-TLW len; the 0x10-nonce check = "Expected (16)" — but the loop ADVANCES by
+     attacker-controlled TLV lengths; the overflow guard for uVar10 uses
+     (0xfffe - uVar5) + uVar10 & 0xffff — arithmetic wraparound-ish but the compare
+     at the end re-checks uVar10 <= param_2.
+3. **FUN_0025216c (the header-array builder)** — up to 6 headers into an 8-byte-per
+   entry array; stops at 6. The 0x40 byteseq VALUE POINTER is stored (not copied).
+4. **The MAP App-Parameter parser FUN_00252e5c** — the long switch over the
+   application-parameter tags; FIXED-SIZE fields for scalars, and for the
+   byte-sequence tags it stores POINTERS + lengths (param_2[5], param_2[7], [9], [0xb],
+   [0x25], [0x27], [0x2a]...). NO unbounded memcpy found in the parser itself.
+5. **FUN_00252540 (the handle lookup)**: bounds-checks the handle against 4 (the
+   MAS table) — the "[OBEX] OBEX Handle value out of bounds." guard.
+6. **The response BUILDER FUN_0024f0cc (the OBEX client request builder)** — the
+   fixed 0xc-byte request struct; the local-1c stack frame = 0x34 bytes; the fields
+   copied by value. Bounded.
+7. **The body assembly at 0x2537cc-0x253822**: the transport write via a callback
+   (blx r6) with r2 = the length from the parsed header — the length flows from
+   the ATTACKER'S response bytes into the CALLER-PROVIDED buffer...
+
+REMAINING QUESTION for the deeper pass: the byteseq header VALUE POINTER is passed
+through the 8-byte entries into the event handlers (local_154 array = 6×16 bytes);
+the consumers (e.g., the notification registration path at 378331 and the get-cfm
+handler's 'LocalFileName' handling) must be checked for a length-trust bug where the
+attacker's hdr_len vs the ACTUAL received bytes diverge (the OBEX-over-RFCOMM length
+comes from the response packet = fully attacker-controlled, but the body may be
+SHORTER than the claimed header length — the parser reads with the packet length as
+the bound (param_2 = len), so a header CLAIMING more than the packet gives an OOB
+READ of the input buffer, not a write... unless a copy uses the CLAIMED length with
+a SMALLER destination).
+NEXT: the auth-challenge TLV walk (0x4d) + the digest-response handling FUN_0024f1a8
+(OBEX Generate Digest Response — the nonce + password MD5!) = the crypto-adjacent path.
+
+## The PIN-provisioning path analysis (2026-12-07, continued) — the memcpy is API-bounded, not wire-bounded
+
+Followed the PBAP_PCE connect chain end to end:
+- btif_pbapc_connect (FUN_0023f87c-ish region, line 361750) → BTA_pbapc_connect
+  (FUN_0023fad4) → allocates 0x28 bytes (tBTA_PBAP_PCE_API_CONNECT) and copies the
+  LOCAL API's fields. The PIN: length clamped to 16 (DAT_00411ba0 min(len,0x10)) +
+  __memcpy_chk(dst, src, len, 0x10) — CHECKED COPY.
+- The BTA event path: bta_ethermind_pbapc_event_cb (FUN_00240a70) → case
+  PBAP_PCE_CONNECT_CFM → BT_pbap_pce_connect(...) (FUN_0024753c) — THE UNBOUNDED
+  memcpy IS HERE (line 368335):
+    memcpy(&DAT_00412443 + iVar4, *(void **)*param_2, (uint)*(ushort *)((undefined4 *)*param_2 + 1));
+  — copying from the API-connect struct's pin pointer/len into the per-PCE 0x54-byte
+  entity's PIN field at DAT_00412443 + entity*0x54.
+- BUT: the API struct was populated by BTA_pbapc_connect from the clamped (≤16) local
+  copy... IF the SAME struct flows through, the len is ≤16. To reach >16 the API layer
+  would need to pass a DIFFERENT struct — the btif layer clamps in FUN_0023fad4 but
+  the struct the BTA callback receives is the one the ETHERMIND stack hands back? The
+  callback's param_2 comes from the stack's event — need to verify whether the
+  stack-provided struct can carry len>16 (e.g., if the pin/len was re-populated from
+  the peer's auth challenge). THE CHECK: who else writes tBTA_PBAP_PCE_API_CONNECT?
+  If only the (clamped) connect path, the memcpy is API-bounded = safe. Noted as an
+  open verification item for daybreak's next pass.
+- The 16-byte constant written after the PIN (0xf0356179 d811c5f0 00086609 669a0c20)
+  = the default digest-verification constant (the MD5 seed material for the
+  OBEX auth digest challenge).
+
+The digest-response generation FUN_0024f1a8: allocates param_4+0x11 (len from the API
+struct again), copies the 16-byte nonce + the "password" — all inputs are the LOCAL
+API's, not the wire. The MD5 computation happens in the crypto layer (FUN_00256298 is
+just the hex-dump logger).
+
+STATUS: no wire-reachable overflow found yet in the PBAP/MAP/OBEX receive path; the
+one open thread = whether the stack can re-populate the API struct with attacker
+lengths before the callback memcpy.
+
+## The OBEX-PL receive path verdict (2026-12-07, the final local pass on the wire side)
+
+Read the complete OBEX packet-layer receive path (obex_process_transport_read,
+FUN_00250454) — THE WIRE-FACING PARSER:
+1. The per-session 0x68-byte struct; the partial-header reassembly: the saved-prefix
+   path copies ≤3 bytes (guarded by (saved + len) < 3); the claimed length is read
+   from the packet and CHECKED against max_rx ("Rxd OBEX Packet len %d larger than
+   Maximum Received Size %d") before the alloc.
+2. The main copy: the malloc'd buffer = the CLAIMED length; the continuous copies are
+   bounded by (copied + len < claimed) → partial, else the exact remainder. The buffer
+   can only overflow if the claimed length CHANGES between reads — the claimed length
+   is latched per session (DAT_00411c42 + i*0x68) and NOT re-read mid-reassembly. ✓
+3. The complete-packet opcode check: the opcode table at 0x3c87c4 is a RUNTIME .bss
+   table (10 entries, populated during the OBEX FSM init), mapping opcode→the internal
+   event; unknown opcodes → "Unsupported opcode received. Send error." ✓
+4. The digest auth: BT_obex_validate_auth_rsp (FUN_0024f340) — the nonce (16, fixed
+   check), the password from the LOCAL API (the PBAP PIN, clamped ≤16 at the btif
+   connect), MD5 over nonce+':'-joined buffer, memcmp vs the 16-byte digest. The
+   digest-seed constant (0xf0356179...) found in .rodata at 0x36dc38 ("Exiting OBEX
+   Callback" + the seed) = the shared-secret material IN THE BINARY.
+   NOTE for the report: the OBEX auth digest seed is a BINARY-EMBEDDED CONSTANT — the
+   same for every device. A malicious MSE knowing the seed + the PIN could attempt the
+   challenge-response, but the PIN is still required (the user's pairing secret).
+5. No wire-reachable memory-corruption found in the OBEX-PL receive path. The parser
+   discipline here (length-latched, alloc-before-copy, exact-remainder copies) is sound.
+
+VERDICT on the OBEX/MAP/PBAP vendor ground: CLEAN (no write primitive found). The
+independent vendor audit target is exhausted for the parser surfaces reachable from a
+paired MSE. Remaining unexplored: the OBEX FSM layer internals (the 0x223xxx SMP-BR
+region), but the achievable-reachability window is small.
+
+## The RFCOMM PORT_ReadData verdict (2026-12-07) — the last wire-facing parser, CLEAN
+
+PORT_ReadData (FUN_001c8f80 — the RFCOMM data-delivery API, the path OBEX/Map receive
+their bytes through):
+- handle bounds: (handle-1) < 0x1e (30 ports) checked before the per-port 0x88-byte
+  struct access.
+- The queue-drain loop: per queued buffer, min(param_3_remaining, buf->len) — the
+  memcpy is CLAMPED to the caller's max_len every iteration; the buffer's len field
+  decrements; the queue entry frees on exact drain. NO unbounded copy.
+- The counter (0x3ef49c + i) tracks the outstanding bytes and decrements per copy.
+VERDICT: bounded. The wire-facing parser chain is now FULLY covered:
+RFComm delivery (CLEAN) → OBEX-PL reassembly (CLEAN) → header parser (pointer-passing,
+bounded) → App-parameter parsers (fixed scalars, pointer+len pairs) → digest auth
+(local API inputs only).
+
+## The chain-hunt final verdict (the campaign's stage-1 conclusion)
+
+Every wire-reachable parser on the Echo's Bluetooth stack — the AOSP Fluoride surface
+(2021-2024 CVE-complete triage), the vendor AVRCP (0431 = the one gap, a disclosure not
+a write), the vendor OBEX/MAP/PBAP client parsers, the RFCOMM delivery layer, the
+vendor SMP-BR security-request handler — is accounted for. NO wire-reachable WRITE
+PRIMITIVE was found. Stage 1 (code execution) is CLOSED-NEGATIVE for the black-box
+methodology: the 0431 leak stands alone without a consumer.
+
+The published repo's Report 7 (0431 present) remains correct and the disclosure value
+holds; the campaign's residual 0-day ground now shifts entirely to the hardware-gated
+surfaces (the nRF52840 802.15.4 tests: the ZGP under-read live PoC, the WHASP 55445
+live PoC).
