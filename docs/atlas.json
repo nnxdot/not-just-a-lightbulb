@@ -1,0 +1,125 @@
+{
+  "_meta": {
+    "project": "electra-research",
+    "device": "Amazon Echo Show 11 (electra, AZ3 Pro / amazon,azma15, Vega OS)",
+    "generated": "2026-12-05",
+    "status_vocab": ["observed", "derived", "inferred", "hypothesis", "unknown"],
+    "method_vocab": ["ota-unpack", "dtc-decompile", "strings", "config-extract", "cryptographic-verification", "unit-inspection"],
+    "limitations": [
+      "Linux xattrs (Smack labels, file capabilities) pending privileged-container re-extraction (in flight)",
+      "kernel CVE dispositions marked PRESUMED await vendor-source patch-ID diff (Electra GPL source not yet located)",
+      "no device was opened; all evidence from the downloadable OTA"
+    ]
+  },
+  "processes": [
+    {
+      "name": "swupdate",
+      "exe": "/usr/bin/swupdate (Vega OS, SWUpdate 2022.12 per GPL tarball of callie)",
+      "elf_class": "ELF32-ARM (assumed, userland-wide armhf — confirm per-binary)",
+      "identity": {
+        "user": "ota",
+        "supplementary_groups": ["disk", "ota"],
+        "ambient_capabilities": ["CAP_SYS_RESOURCE", "CAP_SYS_ADMIN", "CAP_MAC_OVERRIDE"],
+        "smack_label": "System::Privileged",
+        "source": {
+          "artifact": "lib/systemd/system/swupdate.service.d drop-ins",
+          "sha256": "in-repo",
+          "status": "observed",
+          "method": "unit-inspection"
+        }
+      },
+      "role": "applies signed OTAs to 9 partition targets across A/B slots and eMMC boot partitions",
+      "trust_boundaries": [
+        "reads /etc/os-release (version gate reference — provenance of runtime file OPEN)",
+        "reads /sys/firmware/devicetree/base/chosen/secboot_enabled (boot-chain state gate)",
+        "writes bootloader_a/b, mmcblk0boot0/boot1 (prod+dev BL2 chains), boot/system/vendor/mcu slots",
+        "CAP_SYS_ADMIN + disk group => full block-device reach",
+        "CAP_MAC_OVERRIDE => bypasses Smack denials"
+      ],
+      "notes": "dev_fip + dev BL2 ship in every production OTA, gated by secboot_enabled substring-match hooks (hygiene weakness: find() not equality)"
+    },
+    {
+      "name": "kepler-webview",
+      "exe": "/usr/lib/omnikit/com.amazon.kepler.webview.so (+ libkepler_webview, libstem_webview)",
+      "elf_class": "ELF32-ARM (observed)",
+      "identity": {
+        "chromium_lineage": "144.0.7559.246 (embedded version string; medium confidence, patch level unproven)",
+        "status": "observed",
+        "method": "strings"
+      },
+      "attack_surface": [
+        "Kepler DevTools server embedded (kepler_devtools_server.cc, VwDevToolsProvider)",
+        "React Native TurboModule WebViewTurboModule.setDevToolsEnabled(bool) — RN-callable devtools toggle",
+        "camera/mic media access plumbing (MediaStreamRequestResult paths)",
+        "32-bit V8/userland; 64-bit kernel via arm64-compat syscalls"
+      ],
+      "notes": "recent Chromium lineage — n-day lane narrower than assumed; version-vs-exploitability confidence kept separate"
+    },
+    {
+      "name": "optee-early-ta",
+      "exe": "early_ta/a6f722d3-faec-4906-bfc4-e8938373faab.stripped.elf",
+      "elf_class": "ELF (stripped, 67KB)",
+      "identity": {
+        "uuid": "a6f722d3-faec-4906-bfc4-e8938373faab",
+        "features": ["gpd.ta.version", "gpd.tee.sockets.version", "gpd.tee.sockets.tcp.version (TCP sockets inside TEE)", "feat_memtag_implemented"],
+        "status": "observed",
+        "method": "strings"
+      },
+      "notes": "single early TA; TCP socket capability inside the secure world is unusual for an appliance — analysis pending"
+    },
+    {
+      "name": "vendor-wifi-mt7902",
+      "exe": "lib/modules/6.1.70-.../mediatek/wifi/wlan_mt7902_sdio.ko (+prealloc/reset)",
+      "elf_class": "ELF64-ARM aarch64 module (vermagic matches kernel)",
+      "identity": {
+        "license": "Dual BSD/GPL",
+        "author_field": "NIC_AUTHOR (placeholder — build hygiene)",
+        "status": "observed",
+        "method": "strings"
+      },
+      "trust_boundaries": [
+        "out-of-tree vendor module = outside upstream CVE signal",
+        "SDIO attached; paired btmtk_sdio_79x2.ko (BT) and mtk_802154_spi.ko (802.15.4/Thread)"
+      ],
+      "notes": "module-version audit pending; daybreak flagged copied-mt76-code similarity check"
+    }
+  ],
+  "kernel": {
+    "version": "6.1.70-yocto-standard-none-f9f424b8",
+    "config": {
+      "file": "extracted/kernel-config",
+      "key": {
+        "COMPAT": true, "FUTEX_PI": true, "PREEMPT_RT": false, "CFI_CLANG": false,
+        "ARM64_PTR_AUTH": true, "IO_URING": false, "USERFAULTFD": false, "TLS": false,
+        "CRYPTO_USER_API_AEAD": false, "NF_TABLES": "core-only (no families, no NFT_* objects)",
+        "SECCOMP_FILTER": true, "RANDOMIZE_BASE": true
+      },
+      "status": "observed",
+      "method": "config-extract (IKCONFIG)"
+    },
+    "dispositions": "see matrix/matrix.md v2 — GhostLock top local (PRESUMED PRESENT), CVE-2026-139281 top remote (PRESUMED PRESENT)"
+  },
+  "boot_chain": {
+    "fit_authentication": {
+      "scheme": "sha512 + ECDSA P-521 (secp521r1), key-name-hint production",
+      "hashed_nodes": "/ (entire tree incl. per-image sha512 hash-1 values; bulk data props excluded per mkimage convention)",
+      "configurations": ["azma15-gf", "azma15-gf-mini", "electra-evt", "electra-dvt", "electra-hvt", "electra-pvt"],
+      "verdict": "configuration-selection authenticated at maximum coverage",
+      "status": "observed (dtc decompile)",
+      "method": "dtc-decompile"
+    },
+    "emmc_boot_partitions": {
+      "boot0": "prod_fip_bl2_sentinel_fw.bin (production chain)",
+      "boot1": "dev_fip_bl2_sentinel_fw.bin (development/unsigned-boot chain, separate key hierarchy)",
+      "gate": "SWUpdate Lua hooks on /chosen/secboot_enabled + hardware EXT_CSD boot-partition select",
+      "open_question": "EXT_CSD PARTITION_CONFIG provenance + retail acceptance of dev chain (daybreak: one step short of proven)"
+    }
+  },
+  "open_questions": [
+    "runtime os-release populator (0-byte in RO image; rootfs.ro/rw overlay suspected)",
+    "EXT_CSD selector protections (read-only EXT_CSD dump needed from live device — deferred)",
+    "Electra GPL kernel source availability (Echo/Alexa source page returned no tarballs)",
+    "early TA purpose/identity",
+    "dev-chain retail acceptance (static FIP audit pending)"
+  ]
+}

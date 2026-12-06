@@ -1,0 +1,1382 @@
+{
+ "onlycap-post.service": {
+  "level": "CAP_DAC_OVERRIDE",
+  "smack": "System::Privileged",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "perfmonitord.service": {
+  "level": "CAP_DAC_OVERRIDE",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "system"
+ },
+ "pkgmgr.service": {
+  "level": "CAP_DAC_OVERRIDE",
+  "smack": "System",
+  "seccomp": "@system-service @network-io @chown",
+  "user": "pkgmgr"
+ },
+ "smack-rule-loader.service": {
+  "level": "CAP_DAC_OVERRIDE",
+  "smack": "System::Privileged",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "smartbox.service": {
+  "level": "CAP_DAC_OVERRIDE",
+  "smack": "System",
+  "seccomp": "@system-service adjtimex clock_adjtime clock_adjtime64 arm_fadvise64_64",
+  "user": "log"
+ },
+ "dhcpcd-static@.service": {
+  "level": "CAP_MAC_OVERRIDE",
+  "smack": "System::Privileged",
+  "seccomp": "",
+  "user": "net"
+ },
+ "dhcpcd@.service": {
+  "level": "CAP_MAC_OVERRIDE",
+  "smack": "System::Privileged",
+  "seccomp": "",
+  "user": "net"
+ },
+ "netsvc.service": {
+  "level": "CAP_MAC_OVERRIDE",
+  "smack": "System::Privileged",
+  "seccomp": "",
+  "user": "wifi"
+ },
+ "wpa_supplicant@.service": {
+  "level": "CAP_MAC_OVERRIDE",
+  "smack": "System::Privileged",
+  "seccomp": "@system-service",
+  "user": "wifi"
+ },
+ "audio_drv_load.service": {
+  "level": "CAP_SYS_ADMIN",
+  "smack": "System",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "dbus-org.freedesktop.hostname1.service": {
+  "level": "CAP_SYS_ADMIN",
+  "smack": "",
+  "seccomp": "@system-service sethostname",
+  "user": "(root/default)"
+ },
+ "dbus-org.freedesktop.login1.service": {
+  "level": "CAP_SYS_ADMIN",
+  "smack": "",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "hostapd@.service": {
+  "level": "CAP_SYS_ADMIN",
+  "smack": "",
+  "seccomp": "@system-service",
+  "user": "wifi"
+ },
+ "mt7902_zb_drv_insmod.service": {
+  "level": "CAP_SYS_ADMIN",
+  "smack": "System",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "mtk-bt-drv-insmod.service": {
+  "level": "CAP_SYS_ADMIN",
+  "smack": "System",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "set-transient-hostname.service": {
+  "level": "CAP_SYS_ADMIN",
+  "smack": "System",
+  "seccomp": "@system-service sethostname",
+  "user": "net"
+ },
+ "systemd-hostnamed.service": {
+  "level": "CAP_SYS_ADMIN",
+  "smack": "",
+  "seccomp": "@system-service sethostname",
+  "user": "(root/default)"
+ },
+ "systemd-journald.service": {
+  "level": "CAP_SYS_ADMIN",
+  "smack": "",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "systemd-journald@.service": {
+  "level": "CAP_SYS_ADMIN",
+  "smack": "",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "systemd-logind.service": {
+  "level": "CAP_SYS_ADMIN",
+  "smack": "",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "swupdate-override.service.d": {
+  "level": "CAP_SYS_ADMIN",
+  "smack": "System::Privileged",
+  "seccomp": "",
+  "user": "ota"
+ },
+ "user@.service": {
+  "level": "User=%i",
+  "smack": "",
+  "seccomp": "",
+  "user": "%i"
+ },
+ "acenna.service": {
+  "level": "User=acenna",
+  "smack": "System",
+  "seccomp": "",
+  "user": "acenna"
+ },
+ "AlexaHybridEngine.service": {
+  "level": "User=alexahybrid",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "alexahybrid"
+ },
+ "appfwk-cfgsvc.service": {
+  "level": "User=appfwkcfgsvc",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "appfwkcfgsvc"
+ },
+ "assetmgrd.service": {
+  "level": "User=assetmgr",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "assetmgr"
+ },
+ "ats.service": {
+  "level": "User=ats",
+  "smack": "System",
+  "seccomp": "@system-service @clock",
+  "user": "ats"
+ },
+ "audioserver.service": {
+  "level": "User=audio",
+  "smack": "System::Open",
+  "seccomp": "",
+  "user": "audio"
+ },
+ "audiosystemservice.service": {
+  "level": "User=audio",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "audio"
+ },
+ "background-work-manager.service": {
+  "level": "User=bkgwrkmgr",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "bkgwrkmgr"
+ },
+ "ace_blemesh.service": {
+  "level": "User=blemesh",
+  "smack": "System",
+  "seccomp": "",
+  "user": "blemesh"
+ },
+ "bootmon.service": {
+  "level": "User=bootmon",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "bootmon"
+ },
+ "bluetooth.service": {
+  "level": "User=bt",
+  "smack": "",
+  "seccomp": "@system-service @network-io",
+  "user": "bt"
+ },
+ "camera_factory_test.service": {
+  "level": "User=camera",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "camera"
+ },
+ "videoserver.service": {
+  "level": "User=camera",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "camera"
+ },
+ "datastore.service": {
+  "level": "User=datastore",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "datastore"
+ },
+ "socbeacon.service": {
+  "level": "User=debugfs",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "debugfs"
+ },
+ "dev-monitor-report.service": {
+  "level": "User=devmonrpt",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "devmonrpt"
+ },
+ "download_manager.service": {
+  "level": "User=downloadmgr",
+  "smack": "System",
+  "seccomp": "",
+  "user": "downloadmgr"
+ },
+ "dev_material.service": {
+  "level": "User=drm",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "drm"
+ },
+ "drmservice.service": {
+  "level": "User=drm",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "drm"
+ },
+ "ecs.service": {
+  "level": "User=ecs",
+  "smack": "System",
+  "seccomp": "@system-service @network-io",
+  "user": "ecs"
+ },
+ "eventmgr.service": {
+  "level": "User=eventmgr",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "eventmgr"
+ },
+ "failure-manager@.service": {
+  "level": "User=failuremgr",
+  "smack": "",
+  "seccomp": "",
+  "user": "failuremgr"
+ },
+ "failure-reset.service": {
+  "level": "User=failuremgr",
+  "smack": "",
+  "seccomp": "@system-service",
+  "user": "failuremgr"
+ },
+ "animation.service": {
+  "level": "User=graphic",
+  "smack": "System",
+  "seccomp": "",
+  "user": "graphic"
+ },
+ "splash.service": {
+  "level": "User=graphic",
+  "smack": "System",
+  "seccomp": "",
+  "user": "graphic"
+ },
+ "vpu-daemon.service": {
+  "level": "User=graphic",
+  "smack": "System",
+  "seccomp": "",
+  "user": "graphic"
+ },
+ "weston@.service": {
+  "level": "User=graphic",
+  "smack": "System::Open",
+  "seccomp": "@system-service",
+  "user": "graphic"
+ },
+ "halo-bssid-scan.service": {
+  "level": "User=halo",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "halo"
+ },
+ "halo-core-swp.service": {
+  "level": "User=halo",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "halo"
+ },
+ "halo-hub-broker.service": {
+  "level": "User=halo",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "halo"
+ },
+ "halo-hub-core.service": {
+  "level": "User=halo",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "halo"
+ },
+ "halo-init-service.service": {
+  "level": "User=halo",
+  "smack": "System",
+  "seccomp": "",
+  "user": "halo"
+ },
+ "halo-logr.service": {
+  "level": "User=halo",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "halo"
+ },
+ "halo-msg-bridge.service": {
+  "level": "User=halo",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "halo"
+ },
+ "inloc_service.service": {
+  "level": "User=inloc",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "inloc"
+ },
+ "inputd.service": {
+  "level": "User=inputmgr",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "inputmgr"
+ },
+ "kvs_util.service": {
+  "level": "User=kvstore",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "kvstore"
+ },
+ "lifecycle-manager.service": {
+  "level": "User=lcm",
+  "smack": "System::Privileged",
+  "seccomp": "",
+  "user": "lcm"
+ },
+ "stemd.service": {
+  "level": "User=lcm",
+  "smack": "System::Privileged",
+  "seccomp": "",
+  "user": "lcm"
+ },
+ "location.service": {
+  "level": "User=location",
+  "smack": "",
+  "seccomp": "@system-service",
+  "user": "location"
+ },
+ "ace_logmgr.service": {
+  "level": "User=log",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "log"
+ },
+ "acrreport.service": {
+  "level": "User=log",
+  "smack": "System",
+  "seccomp": "",
+  "user": "log"
+ },
+ "logconfig-init.service": {
+  "level": "User=log",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "log"
+ },
+ "loggingrc.service": {
+  "level": "User=log",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "log"
+ },
+ "reboot-log.service": {
+  "level": "User=log",
+  "smack": "System",
+  "seccomp": "@basic-io @file-system @ipc @process @signal @sync",
+  "user": "log"
+ },
+ "smartbox-health-check.service": {
+  "level": "User=log",
+  "smack": "System::Privileged",
+  "seccomp": "@system-service adjtimex clock_adjtime clock_adjtime64",
+  "user": "log"
+ },
+ "mediabuffer.service": {
+  "level": "User=media",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "media"
+ },
+ "mediaserver.service": {
+  "level": "User=media",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "media"
+ },
+ "mediatransform.service": {
+  "level": "User=media",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "media"
+ },
+ "playerservice.service": {
+  "level": "User=media",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "media"
+ },
+ "device-messaging.service": {
+  "level": "User=messaging",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "messaging"
+ },
+ "ace_metric_daemon.service": {
+  "level": "User=metrics",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "metrics"
+ },
+ "minerva.service": {
+  "level": "User=minerva",
+  "smack": "System",
+  "seccomp": "@system-service @network-io",
+  "user": "minerva"
+ },
+ "dhcp_server@.service": {
+  "level": "User=net",
+  "smack": "",
+  "seccomp": "",
+  "user": "net"
+ },
+ "dhcpcd-renew@.service": {
+  "level": "User=net",
+  "smack": "",
+  "seccomp": "",
+  "user": "net"
+ },
+ "p2p_dnsmasq.service": {
+  "level": "User=net",
+  "smack": "",
+  "seccomp": "",
+  "user": "net"
+ },
+ "proxy_dnsmasq.service": {
+  "level": "User=net",
+  "smack": "",
+  "seccomp": "",
+  "user": "net"
+ },
+ "proxy_dnsmasq@.service": {
+  "level": "User=net",
+  "smack": "",
+  "seccomp": "",
+  "user": "net"
+ },
+ "ace_conn_thread.service": {
+  "level": "User=openthread",
+  "smack": "System",
+  "seccomp": "@system-service @network-io @file-system",
+  "user": "openthread"
+ },
+ "otbr-agent.service": {
+  "level": "User=openthread",
+  "smack": "System",
+  "seccomp": "@system-service @network-io @file-system",
+  "user": "openthread"
+ },
+ "aceotad.service": {
+  "level": "User=ota",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "ota"
+ },
+ "ace_powerd.service": {
+  "level": "User=power",
+  "smack": "System",
+  "seccomp": "",
+  "user": "power"
+ },
+ "powersubservices.service": {
+  "level": "User=power",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "power"
+ },
+ "90-override.service.d": {
+  "level": "User=power",
+  "smack": "",
+  "seccomp": "",
+  "user": "power"
+ },
+ "security-manager.service": {
+  "level": "User=securitymgr",
+  "smack": "System::Privileged",
+  "seccomp": "",
+  "user": "securitymgr"
+ },
+ "service-registrar.service": {
+  "level": "User=servicergr",
+  "smack": "System",
+  "seccomp": "",
+  "user": "servicergr"
+ },
+ "PuffinApp.service": {
+  "level": "User=system",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "system"
+ },
+ "adep.service": {
+  "level": "User=system",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "system"
+ },
+ "ambienttempd.service": {
+  "level": "User=system",
+  "smack": "System",
+  "seccomp": "",
+  "user": "system"
+ },
+ "brightnesscontroller.service": {
+  "level": "User=system",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "system"
+ },
+ "dacd.service": {
+  "level": "User=system",
+  "smack": "System",
+  "seccomp": "",
+  "user": "system"
+ },
+ "demo-d3.service": {
+  "level": "User=system",
+  "smack": "System",
+  "seccomp": "@system-service @network-io",
+  "user": "system"
+ },
+ "localautomationexecution.service": {
+  "level": "User=system",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "system"
+ },
+ "perfrecoveryd.service": {
+  "level": "User=system",
+  "smack": "System",
+  "seccomp": "",
+  "user": "system"
+ },
+ "puffinmrmd.service": {
+  "level": "User=system",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "system"
+ },
+ "smarthomed.service": {
+  "level": "User=system",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "system"
+ },
+ "trackerservice.service": {
+  "level": "User=system",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "system"
+ },
+ "uclamp-monitor.service": {
+  "level": "User=system",
+  "smack": "",
+  "seccomp": "@system-service",
+  "user": "system"
+ },
+ "udss-camp-d.service": {
+  "level": "User=system",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "system"
+ },
+ "zram.service": {
+  "level": "User=system",
+  "smack": "",
+  "seccomp": "",
+  "user": "system"
+ },
+ "tokend.service": {
+  "level": "User=tokend",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "tokend"
+ },
+ "comet.service": {
+  "level": "User=trace",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "trace"
+ },
+ "tracing_service.service": {
+  "level": "User=trace",
+  "smack": "System::Open",
+  "seccomp": "",
+  "user": "trace"
+ },
+ "conn_bridged.service": {
+  "level": "User=wifi",
+  "smack": "",
+  "seccomp": "",
+  "user": "wifi"
+ },
+ "conn_socks.service": {
+  "level": "User=wifi",
+  "smack": "System",
+  "seccomp": "",
+  "user": "wifi"
+ },
+ "ace_zigbee.service": {
+  "level": "User=zigbee",
+  "smack": "System",
+  "seccomp": "@system-service @network-io @file-system",
+  "user": "zigbee"
+ },
+ "AlexaHybridRecovery.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "Provisionerd.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "aacedataKvs.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "ace_amfd.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "ace_sensorsd.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "ace_thermald.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "amakit.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "amazonpq.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "amzn-kcr.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "amzn-update-verifier.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "amzn-vdad-dev-mode.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "amzn-vdad-reboot.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "amzn-vdad-watcher.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "amzn-vdad.service": {
+  "level": "default-user",
+  "smack": "System::Privileged",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "android-tools-adbd.service": {
+  "level": "default-user",
+  "smack": "System::Privileged",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "automation-toolkit.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "autovt@.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "avahi-daemon.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "boot-counter.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "",
+  "user": "root"
+ },
+ "bridged_fw.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "bugreport-procs-snapshot.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "@system-service ptrace",
+  "user": "(root/default)"
+ },
+ "camera_eeprom_parser.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "console-getty.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "container-getty@.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "crond.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "dbus-org.freedesktop.locale1.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "dbus-org.freedesktop.timedate1.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "@system-service @clock",
+  "user": "(root/default)"
+ },
+ "dbus.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "debug-shell.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "default_fw@.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "dialservice.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "~@privileged @resources",
+  "user": "(root/default)"
+ },
+ "disk-encryption.service": {
+  "level": "default-user",
+  "smack": "_",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "emergency.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "factory-reset.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service @reboot",
+  "user": "(root/default)"
+ },
+ "ffs_test_server.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "fstrim.service": {
+  "level": "default-user",
+  "smack": "System::Privileged",
+  "seccomp": "@system-service",
+  "user": "root"
+ },
+ "getty@.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "hostap_fw@.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "idle-manager.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "initrd-cleanup.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "initrd-parse-etc.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "initrd-switch-root.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "initrd-udevadm-cleanup-db.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "ip6tables.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "iptables.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "kepler-light.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service @network-io @basic-io @raw-io @file-system",
+  "user": "(root/default)"
+ },
+ "kmod-static-nodes.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "modprobe@.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "mtk-zb-service.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "nat_forward@.service": {
+  "level": "default-user",
+  "smack": "System::Privileged",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "nat_fw.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "notification-manager.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "p2p_fw.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "pam_namespace.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "quotaon.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "rc-local.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "rescue.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "rescueOTA.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service @basic-io",
+  "user": "(root/default)"
+ },
+ "sensor-manager.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "serial-getty@.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "shipmode.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "swupdate.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "system-update-cleanup.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-ask-password-console.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-ask-password-wall.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-boot-check-no-failures.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-coredump@.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "@system-service @mount",
+  "user": "(root/default)"
+ },
+ "systemd-fsck-root.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-fsck@.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-halt.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-hwdb-update.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-initctl.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-journal-catalog-update.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-journal-flush.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-kexec.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-localed.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "systemd-machine-id-commit.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-modules-load.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-network-generator.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-pstore.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-quotacheck.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-random-seed.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-remount-fs.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-suspend.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-sysctl.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-sysext.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-timedated.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "@system-service @clock",
+  "user": "(root/default)"
+ },
+ "systemd-tmpfiles-clean.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-tmpfiles-setup-dev.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-tmpfiles-setup.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-udev-settle.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-udev-trigger.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-udevd.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "@system-service @module @raw-io bpf",
+  "user": "(root/default)"
+ },
+ "systemd-update-done.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-update-utmp-runlevel.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-update-utmp.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-user-sessions.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "systemd-userdbd.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "systemd-volatile-root.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "tcptunnel_fw.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "timeservice.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service @basic-io",
+  "user": "(root/default)"
+ },
+ "timestamp.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service @clock",
+  "user": "(root/default)"
+ },
+ "touchlogger.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "ucc.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "usagestats.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "user-runtime-dir@.service": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "usrmgr.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "watchdogd.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "device-config-manager.service": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "@system-service",
+  "user": "(root/default)"
+ },
+ "10-override.service.d": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "50-override.service.d": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "60-override.service.d": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "40-override.service.d": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "amzn-update-verifier-permissions.service.d": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "00-bluetooth.service.override.service.d": {
+  "level": "default-user",
+  "smack": "System",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "smack.service.d": {
+  "level": "default-user",
+  "smack": "_",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "80-override.service.d": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "camera-permissions.service.d": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "smacklabel.service.d": {
+  "level": "default-user",
+  "smack": "System::Privileged",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "camera_service_append.service.d": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "sandbox.service.d": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ },
+ "non-persistent.service.d": {
+  "level": "default-user",
+  "smack": "",
+  "seccomp": "",
+  "user": "(root/default)"
+ }
+}

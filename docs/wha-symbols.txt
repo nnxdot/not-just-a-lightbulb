@@ -1,0 +1,7 @@
+# WHA binary symbols
+
+The complete exported-symbol dump was removed pre-publication (the vendor-binary
+exposure concern — see the LICENSE/README note). The analysis-relevant symbols are
+quoted inline in `wha-binary-analysis.md` and `rootfs-analysis.md`.
+
+The raw dump is available to researchers on request (contact via the repo).
