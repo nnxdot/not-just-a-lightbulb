@@ -117,6 +117,8 @@ if __name__ == '__main__':
         print('getInfo failed:', info); sys.exit(1)
     device_id = info.get('deviceID', '')
     device_pub = info.get('publicKey', '')
+    if not device_id or not device_pub:
+        raise SystemExit('getInfo returned no usable deviceID/publicKey - is the target a Spotify Connect device?')
     print(f"device_id={device_id}")
 
     username = 'fuzzuser'
